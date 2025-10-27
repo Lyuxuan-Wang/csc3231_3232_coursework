@@ -29,7 +29,7 @@ public class PlayerController : MonoBehaviour
         horizontalInput = Input.GetAxis("Horizontal");
         verticalInput = Input.GetAxis("Vertical");
         moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
-        playerRb.AddForce(moveDirection.normalized * moveSpeed * 10f, ForceMode.Force);
+        playerRb.AddForce(moveDirection.normalized * moveSpeed * 300f, ForceMode.Force);
         SpeedControl();
         // handle drag
         if (grounded)
