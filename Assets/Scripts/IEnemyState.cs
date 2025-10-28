@@ -10,29 +10,30 @@ public interface IEnemyState
 
 public class Guarding: IEnemyState
 {
-    private EnemyManager enemy;
+        private EnemyManager enemy;
     private Vector3 guardPosition;
     public void Enter(EnemyManager enemy)
     {  
         Debug.Log("Entering Guarding State");
         this.enemy = enemy;
+        guardPosition = enemy.transform.position;
     }
     public void UpdateState()
     {
-        if(enemy.transform.position != guardPosition)
+        if (Vector3.Distance(enemy.transform.position, guardPosition) > 0.1f && !enemy.agent.hasPath)
         {
             Debug.Log("Enemy returning to guard position");
             enemy.MoveTo(guardPosition, 3f);
         }
-        if (enemy.PlayerInRange() && !enemy.isHiding())
-        {
-            Debug.Log("Player detected, switching to Chasing");
-            enemy.SwitchState(new Chasing());
-        }
-        else if (enemy.isHiding())
+        if (enemy.isHiding())
         {
             Debug.Log("Enemy low health, switching to Hiding");
             enemy.SwitchState(new Hiding());
+        }
+        else if (enemy.PlayerInRange() && !enemy.isHiding())
+        {
+            Debug.Log("Player detected, switching to Chasing");
+            enemy.SwitchState(new Chasing());
         }
     }
     public void Exit(){}
@@ -43,12 +44,12 @@ public class Chasing : IEnemyState
     private EnemyManager enemy;
     private float chaseSpeed = 5f;
     private float attackRange = 2f;
+    private Vector3 lastKnownPlayerPosition;
     public void Enter(EnemyManager enemy)
     {
         Debug.Log("Entering Chasing State");
         this.enemy = enemy;
     }
-
     public void UpdateState()
     {
         if (enemy.player == null)
@@ -57,22 +58,25 @@ public class Chasing : IEnemyState
             enemy.SwitchState(new Guarding());
             return;
         }
-        enemy.MoveTo(enemy.player.transform.position, chaseSpeed);
-
-        if (!enemy.PlayerInRange())
+        if(Vector3.Distance(enemy.player.transform.position, lastKnownPlayerPosition) > 0.5f)
         {
-            Debug.Log("Player out of range, switching to Guarding");
-            enemy.SwitchState(new Guarding());
+            enemy.MoveTo(enemy.player.transform.position, chaseSpeed);
+            lastKnownPlayerPosition = enemy.player.transform.position;
+        }
+        if (enemy.isHiding())
+        {
+            Debug.Log("Enemy low health, switching to Hiding");
+            enemy.SwitchState(new Hiding());
         }
         else if (Vector3.Distance(enemy.transform.position, enemy.player.transform.position) < attackRange)
         {
             Debug.Log("Player within attack range, switching to Attacking");
             enemy.SwitchState(new Attacking());
         }
-        else if (enemy.isHiding())
+        else if (!enemy.PlayerInRange())
         {
-            Debug.Log("Enemy low health, switching to Hiding");
-            enemy.SwitchState(new Hiding());
+            Debug.Log("Player out of range, switching to Guarding");
+            enemy.SwitchState(new Guarding());
         }
     }
     public void Exit() { Debug.Log("Exiting Chasing State"); }
@@ -131,10 +135,19 @@ public class Attacking : IEnemyState
     }
     IEnumerator WaitToResumeAttack()
     {
+        Debug.Log("Enemy waiting to resume attack...");
+        float timeout = 5f;
+        float timer = 0f;
         Debug.Log("Starting attack wait coroutine");
-        while (!enemy.isAttacking)
+        while (!enemy.isAttacking && timer < timeout)
         {
+            timer += Time.deltaTime;
             yield return null;
+        }
+        if(timer >= timeout)
+        {
+            Debug.Log("Attack wait timeout reached, resuming attack");
+            enemy.SwitchState(new Chasing());
         }
         currentCoroutine = null;
     }
@@ -174,8 +187,8 @@ public class Hiding : IEnemyState
     {
         if (currentObstacle == null)
         {
-            Debug.Log("No obstacle found, switching to Attacking");
-            enemy.SwitchState(new Attacking());
+            Debug.Log("No obstacle found, switching to Guarding");
+            enemy.SwitchState(new Guarding());
             return;
         }
         Debug.Log("Enemy Hiding and Healing");

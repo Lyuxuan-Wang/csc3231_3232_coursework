@@ -15,6 +15,7 @@ public class EnemyManager : MonoBehaviour
     Rigidbody enemyRb;
     void Awake()
     {
+        player = GameObject.FindWithTag("Player");
         agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
         navObstacle = GetComponent<UnityEngine.AI.NavMeshObstacle>();
         navObstacle.enabled = false;
@@ -24,10 +25,9 @@ public class EnemyManager : MonoBehaviour
     }
     void Update()
     {
-        currentState.UpdateState();
-        if (PlayerInRange())
+        if (currentState != null)
         {
-            SwitchState(new Chasing());
+            currentState.UpdateState();
         }
     }
     public void SwitchState(IEnemyState newState)
@@ -72,6 +72,7 @@ public class EnemyManager : MonoBehaviour
     }
     public void TakeDamage(float damage)
     {
+        Debug.Log("Enemy took " + damage + " damage.");
         health -= damage;
         if (health <= 0f)
         {
@@ -118,5 +119,15 @@ public class EnemyManager : MonoBehaviour
     void Die()
     {
         Destroy(gameObject);
+    }
+
+    void OnDrawGizmos()
+    {
+        Gizmos.color = new Color(1, 0, 0, 0.3f);
+        Gizmos.DrawSphere(transform.position, detectionRange);
+
+        bool playerInRange = PlayerInRange();
+        Gizmos.color = playerInRange ? Color.green : Color.red;
+        Gizmos.DrawLine(transform.position, player.transform.position);
     }
 }
