@@ -235,8 +235,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbebd19abeab5ae408216d4909c580ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
-  health: 2000
-  maxHealth: 2000
+  health: 1
+  maxHealth: 200
   detectionRange: 10
   player: {fileID: 6479455694013912148, guid: 29bc406b23938ca40a097808af243d15, type: 3}
   agent: {fileID: -3184312060701465564}

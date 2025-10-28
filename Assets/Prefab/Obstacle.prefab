@@ -12,8 +12,8 @@ GameObject:
   - component: {fileID: 5248053672375370459}
   - component: {fileID: 7785654262911954548}
   - component: {fileID: 2471876034561005600}
-  - component: {fileID: 2725962206319470127}
   - component: {fileID: 6827394090416704367}
+  - component: {fileID: 988301751283373619}
   m_Layer: 8
   m_Name: Obstacle
   m_TagString: Obstacle
@@ -113,33 +113,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!54 &2725962206319470127
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2108182849501748391}
-  serializedVersion: 5
-  m_Mass: 5000
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 1
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!114 &6827394090416704367
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158,3 +131,20 @@ MonoBehaviour:
   - {fileID: 4136098111580395000, guid: db7c34b417568a448948973ac9e97b53, type: 3}
   repeatDtime: 6
   explosionForce: 20
+  navObstacle: {fileID: 988301751283373619}
+--- !u!208 &988301751283373619
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108182849501748391}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 0
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.5

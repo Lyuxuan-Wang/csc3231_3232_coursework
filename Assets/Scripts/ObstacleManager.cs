@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.AI;
+using Unity.AI.Navigation;
 using System.Collections;
 using System.Collections.Generic;
 public class ObstacleManager : MonoBehaviour
@@ -10,6 +12,7 @@ public class ObstacleManager : MonoBehaviour
     public float explosionForce;
     private MeshRenderer meshRenderer;
     private bool isDamaged = false;
+    public NavMeshObstacle navObstacle;
     void Start()
     {
         meshRenderer = GetComponent<MeshRenderer>();
@@ -43,7 +46,7 @@ public class ObstacleManager : MonoBehaviour
             meshRenderer.enabled = false;
         }
 
-        for(int i = 0; i < repeatDtime; i++)
+        for (int i = 0; i < repeatDtime; i++)
         {
             GameObject debris = Instantiate(debrisPrefab[0], transform.position, Random.rotation);
             Rigidbody rb = debris.GetComponent<Rigidbody>();
@@ -52,6 +55,10 @@ public class ObstacleManager : MonoBehaviour
                 Vector3 forcedir = (debris.transform.position - transform.position).normalized;
                 rb.AddForce(forcedir * explosionForce, ForceMode.Impulse);
             }
+        }
+        if (navObstacle != null)
+        {
+            navObstacle.enabled = false;
         }
     }
 
