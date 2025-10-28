@@ -10,7 +10,7 @@ public interface IEnemyState
 
 public class Guarding: IEnemyState
 {
-        private EnemyManager enemy;
+    private EnemyManager enemy;
     private Vector3 guardPosition;
     public void Enter(EnemyManager enemy)
     {  
