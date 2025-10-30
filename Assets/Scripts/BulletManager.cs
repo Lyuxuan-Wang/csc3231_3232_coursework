@@ -10,8 +10,8 @@ public class BulletManager : MonoBehaviour
             EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
             if (enemy != null)
             {
-                Debug.Log("Hit weak point for " + damage + " damage.");
-                enemy.TakeDamage(damage);
+                Debug.Log("Hit weak point");
+                enemy.TakeDamage(damage, "weakPoint");
             }
             Destroy(gameObject);
         }
@@ -20,7 +20,7 @@ public class BulletManager : MonoBehaviour
             EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
             if (enemy != null)
             {
-                enemy.TakeDamage(damage * 0.1f); // -90% damage
+                enemy.TakeDamage(damage, "enemyBody");
             }
             Destroy(gameObject);
         }

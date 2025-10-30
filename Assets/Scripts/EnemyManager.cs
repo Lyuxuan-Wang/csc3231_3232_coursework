@@ -2,17 +2,23 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.AI;
+using TMPro;
 public class EnemyManager : MonoBehaviour
 {
+    private Vector3 initialGuardPos;
     public float health;
     public float maxHealth;
+    public float weakPointHealth;
     public float detectionRange;
     public GameObject player;
     public UnityEngine.AI.NavMeshAgent agent;
     public UnityEngine.AI.NavMeshObstacle navObstacle;
     public bool isAttacking = false;
     public IEnemyState currentState;
-    Rigidbody enemyRb;
+    public Rigidbody enemyRb;
+    // Weak point broken status
+    bool isBroken = false;
+    public TextMeshProUGUI brokenDisplay;
     void Awake()
     {
         player = GameObject.FindWithTag("Player");
@@ -20,8 +26,16 @@ public class EnemyManager : MonoBehaviour
         navObstacle = GetComponent<UnityEngine.AI.NavMeshObstacle>();
         navObstacle.enabled = false;
         enemyRb = GetComponent<Rigidbody>();
-        health = maxHealth;
+        if(enemyRb != null)
+        {
+            enemyRb.isKinematic = false;
+            enemyRb.useGravity = true;
+            enemyRb.maxAngularVelocity = 0f;
+        }
+        health = maxHealth - weakPointHealth;
         SwitchState(new Guarding());
+        brokenDisplay.enabled = false;
+        initialGuardPos = this.transform.position;
     }
     void Update()
     {
@@ -29,6 +43,10 @@ public class EnemyManager : MonoBehaviour
         {
             currentState.UpdateState();
         }
+    }
+    public Vector3 GetInitialGuardPos()
+    {
+        return initialGuardPos;
     }
     public void SwitchState(IEnemyState newState)
     {
@@ -70,10 +88,26 @@ public class EnemyManager : MonoBehaviour
     {
         // Melee attack logic to be implemented
     }
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, string hitPoint)
     {
-        Debug.Log("Enemy took " + damage + " damage.");
-        health -= damage;
+        if (hitPoint == "weakPoint" && !isBroken)
+        {
+            weakPointHealth -= damage;
+            if (weakPointHealth <= 0f)
+            {
+                isBroken = true;
+                WeaknessBreak();
+            }
+        }
+        else if (hitPoint == "enemyBody" && !isBroken)
+        {
+            health -= damage * 0.1f; // -90% damage
+        }
+        else
+        {
+            Debug.Log("Broken Enemy took " + damage + " damage.");
+            health -= damage;
+        }
         if (health <= 0f)
         {
             Die();
@@ -83,7 +117,8 @@ public class EnemyManager : MonoBehaviour
     {
         isAttacking = false;
         //play weak point break reaction animation
-        StartCoroutine(ResumeAttackAfterDelay(1f));
+        brokenDisplay.enabled = true;
+        StartCoroutine(ResumeAttackAfterDelay(1.5f));
     }
     IEnumerator ResumeAttackAfterDelay(float delay)
     {
@@ -119,6 +154,10 @@ public class EnemyManager : MonoBehaviour
     void Die()
     {
         Destroy(gameObject);
+        if(brokenDisplay != null)
+        {
+            brokenDisplay.enabled = false;
+        }
     }
 
     void OnDrawGizmos()
