@@ -160,6 +160,15 @@ MonoBehaviour:
   bulletSpawn: {fileID: 2000968211253601436}
   bulletVelocity: 50
   bulletPrefabLifetime: 2
+  normalFireCd: 0.3
+  specBulletPrefab: {fileID: 3987811691136289905, guid: ac95effb4fd5aaf4c8457f1fd622cc07, type: 3}
+  specFireCd: 4.5
+  reloadTime: 1.5
+  magazineSize: 10
+  bulletsLeft: 10
+  isReloading: 0
+  ammoDisplay: {fileID: 0}
+  reloadDisplay: {fileID: 0}
 --- !u!1 &5024442253660361998
 GameObject:
   m_ObjectHideFlags: 0

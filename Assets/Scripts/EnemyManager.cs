@@ -19,6 +19,12 @@ public class EnemyManager : MonoBehaviour
     // Weak point broken status
     bool isBroken = false;
     public TextMeshProUGUI brokenDisplay;
+    // Scale
+    public bool isScaled = false;
+    private Vector3 originalScale;
+    private CapsuleCollider enemyCollider;
+    private float originalColHeight;
+    private float originalCenterY;
     void Awake()
     {
         player = GameObject.FindWithTag("Player");
@@ -33,9 +39,17 @@ public class EnemyManager : MonoBehaviour
             enemyRb.maxAngularVelocity = 0f;
         }
         health = maxHealth - weakPointHealth;
+
+        // State
         SwitchState(new Guarding());
         brokenDisplay.enabled = false;
         initialGuardPos = this.transform.position;
+
+        // Scale
+        originalScale = transform.localScale;
+        enemyCollider = GetComponent<CapsuleCollider>();
+        originalColHeight = enemyCollider.height;
+        originalCenterY = enemyCollider.center.y;
     }
     void Update()
     {
@@ -127,7 +141,7 @@ public class EnemyManager : MonoBehaviour
     }
     public bool isHiding()
     {
-        return health <= maxHealth * 0.4f;
+        return !isScaled && health <= maxHealth * 0.5f;
     }
     public ObstacleManager FindNearestObstaclePoint()
     {
@@ -159,7 +173,39 @@ public class EnemyManager : MonoBehaviour
             brokenDisplay.enabled = false;
         }
     }
+    public void ScaleUp(float scaleMultiplier)
+    {
+        if (isScaled) return;
+        Vector3 originalPos = transform.position;
+        transform.localScale = originalScale * scaleMultiplier;
 
+        if (enemyCollider)
+        {
+            float newHeight = originalColHeight;
+            float heightOffset = (newHeight - originalColHeight) / 2f;
+            transform.position = new Vector3(originalPos.x, originalPos.y + heightOffset, originalPos.z);
+
+            enemyCollider.height = newHeight;
+            enemyCollider.center = new Vector3(0, originalCenterY * scaleMultiplier, 0);
+        }
+        isScaled = true;
+    }
+    public void ScaleDown()
+    {
+        if (!isScaled) return;
+        Vector3 originalPos = transform.position;
+        transform.localScale = originalScale;
+
+        if (enemyCollider)
+        {
+            float heightOffset = (originalColHeight - enemyCollider.height) / 2f;
+            transform.position = new Vector3(originalPos.x, originalPos.y + heightOffset, originalPos.z);
+
+            enemyCollider.height = originalColHeight;
+            enemyCollider.center = new Vector3(0, originalCenterY, 0);
+        }
+        isScaled = false;
+    }
     void OnDrawGizmos()
     {
         Gizmos.color = new Color(1, 0, 0, 0.3f);
