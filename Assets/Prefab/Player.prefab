@@ -245,6 +245,7 @@ GameObject:
   - component: {fileID: 1818082429185276618}
   - component: {fileID: 8075063866121238255}
   - component: {fileID: 888269720904654044}
+  - component: {fileID: -5690929888359110294}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -394,6 +395,18 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &-5690929888359110294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6479455694013912148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98311db6266904e4297c874de64f952f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
 --- !u!1 &6533046023380362241
 GameObject:
   m_ObjectHideFlags: 0

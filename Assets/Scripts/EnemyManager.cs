@@ -167,7 +167,7 @@ public class EnemyManager : MonoBehaviour
     }
     void Die()
     {
-        Destroy(gameObject);
+        this.enabled = false;
         if(brokenDisplay != null)
         {
             brokenDisplay.enabled = false;
@@ -205,6 +205,15 @@ public class EnemyManager : MonoBehaviour
             enemyCollider.center = new Vector3(0, originalCenterY, 0);
         }
         isScaled = false;
+    }
+    public void ResetEnemy()
+    {
+        health = maxHealth;
+        transform.position = initialGuardPos;
+        transform.localScale = originalScale;
+        SwitchState(new Guarding());
+        this.enabled = true;
+        if (brokenDisplay) brokenDisplay.enabled = false;
     }
     void OnDrawGizmos()
     {

@@ -103,4 +103,14 @@ public class WeaponManager : MonoBehaviour
         isReloading = false;
         Debug.Log("Reloaded");
     }
+
+    public void ResetWeapon()
+    {
+        Debug.Log("Reset Weapon");
+        bulletsLeft = magazineSize;
+        reloadDisplay.enabled = false;
+        isReloading = false;
+        lastNormalFireTime = 0f;
+        lastSpecFireTime = 0f;
+    }
 }
