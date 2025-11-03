@@ -7,7 +7,7 @@ public class EventManager : MonoBehaviour
 {
     public GameObject player;
     private PlayerManager playerManager;
-    private WeaponManager weaponManager;
+    private PlayerWeapon playerWeapon;
     private List<EnemyManager> enemyManagerList = new List<EnemyManager>();
     public TextMeshProUGUI Task,WinMenu;
     public NavMeshSurface navMeshSurface;
@@ -15,7 +15,7 @@ public class EventManager : MonoBehaviour
     {
         playerManager = FindObjectOfType<PlayerManager>();
         player = playerManager.gameObject;
-        weaponManager = player.GetComponentInChildren<WeaponManager>();
+        playerWeapon = player.GetComponentInChildren<PlayerWeapon>();
         EnemyManager[] allEM = FindObjectsOfType<EnemyManager>();
         enemyManagerList.AddRange(allEM);
         StartNewGame();
@@ -38,8 +38,8 @@ public class EventManager : MonoBehaviour
     public void Win()
     {
         Task.enabled=false;
-        weaponManager.ammoDisplay.enabled=false;
-        weaponManager.reloadDisplay.enabled=false;
+        playerWeapon.ammoDisplay.enabled=false;
+        playerWeapon.reloadDisplay.enabled=false;
 
         WinMenu.enabled=true;
     }
@@ -51,7 +51,6 @@ public class EventManager : MonoBehaviour
         }
         playerManager.keyCollected = 0;
         playerManager.ResetPlayer();
-        weaponManager.ResetWeapon();
         foreach (var enemyManager in enemyManagerList) enemyManager?.ResetEnemy();
     }
 }

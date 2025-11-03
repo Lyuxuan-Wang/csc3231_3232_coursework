@@ -5,21 +5,31 @@ using UnityEngine.AI;
 using TMPro;
 public class EnemyManager : MonoBehaviour
 {
+    private WeaponManager weaponManager;
+    [Header("Enemy Status")]
     private Vector3 initialGuardPos;
     public float health;
     public float maxHealth;
     public float weakPointHealth;
     public float detectionRange;
-    public GameObject player;
-    public UnityEngine.AI.NavMeshAgent agent;
-    public UnityEngine.AI.NavMeshObstacle navObstacle;
     public bool isAttacking = false;
     public IEnemyState currentState;
     public Rigidbody enemyRb;
-    // Weak point broken status
+    public GameObject player;
+    public UnityEngine.AI.NavMeshAgent agent;
+    public UnityEngine.AI.NavMeshObstacle navObstacle;
+    [Header("Attack Settings")]
+    public float attackRange = 5f;
+    public float attackCd = 3f;
+    private float lastATtime = 0f;
+    [Header("Shooting Accuracy")]
+    public float aimPredictionFactor = 0.6f;
+    public float maxAimAngle = 30f;
+    public bool advancedAiming = true;
+    [Header("Weakness System")]
     bool isBroken = false;
     public TextMeshProUGUI brokenDisplay;
-    // Scale
+    [Header("Scale")]
     public bool isScaled = false;
     private Vector3 originalScale;
     private CapsuleCollider enemyCollider;
@@ -39,6 +49,7 @@ public class EnemyManager : MonoBehaviour
             enemyRb.maxAngularVelocity = 0f;
         }
         health = maxHealth - weakPointHealth;
+        weaponManager = GetComponentInChildren<WeaponManager>();
 
         // State
         SwitchState(new Guarding());
@@ -50,6 +61,14 @@ public class EnemyManager : MonoBehaviour
         enemyCollider = GetComponent<CapsuleCollider>();
         originalColHeight = enemyCollider.height;
         originalCenterY = enemyCollider.center.y;
+
+        // Set aiming parameters
+        EnemyWeapon enemyWeapon = weaponManager as EnemyWeapon;
+        if(enemyWeapon)
+        {
+            enemyWeapon.aimPredictionFactor = aimPredictionFactor;
+            enemyWeapon.maxAimAngle = maxAimAngle;
+        }
     }
     void Update()
     {
@@ -73,7 +92,7 @@ public class EnemyManager : MonoBehaviour
         if(agent != null && agent.isOnNavMesh)
         {
             agent.SetDestination(target);
-            Vector3 targetDir = new Vector3(target.x - transform.position.x, transform.position.y, target.z - transform.position.z).normalized;
+            Vector3 targetDir = new Vector3(target.x - transform.position.x+1, transform.position.y, target.z - transform.position.z+1).normalized;
             if(agent.remainingDistance > agent.stoppingDistance)
             {
                 transform.forward = Vector3.Slerp(transform.forward, targetDir, Time.deltaTime * speed);
@@ -85,18 +104,23 @@ public class EnemyManager : MonoBehaviour
         float distance = Vector3.Distance(transform.position, player.transform.position);
         return distance <= detectionRange;
     }
-    public void Attacking()
+    public bool CanAttack()
     {
-        WeaponManager weapon = GetComponent<WeaponManager>();
-        if (weapon != null)
+        float dis = Vector3.Distance(transform.position, player.transform.position);
+        return currentState is Attacking && Time.time >= lastATtime + attackCd && dis <= attackRange;
+    }
+    public void EAttacking()
+    {
+        if (weaponManager && weaponManager.CanShootNow())
         {
-            weapon.Shoot();
+            weaponManager.Shoot();
+            lastATtime = Time.time;
         }
         else
         {
             MeleeAttack();
+            lastATtime = Time.time;
         }
-        // more Attack logic to be implemented
     }
     public void MeleeAttack()
     {

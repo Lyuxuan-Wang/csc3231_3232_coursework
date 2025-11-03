@@ -43,7 +43,7 @@ GameObject:
   - component: {fileID: 2142428208970642071}
   - component: {fileID: 2259752596212775325}
   - component: {fileID: 4540202404268469109}
-  - component: {fileID: 8561952218241383546}
+  - component: {fileID: 6408524286101273726}
   m_Layer: 0
   m_Name: weapon
   m_TagString: Untagged
@@ -144,7 +144,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.0000001, y: 1, z: 1.0000001}
   m_Center: {x: 0, y: 0, z: 0.0000076293945}
---- !u!114 &8561952218241383546
+--- !u!114 &6408524286101273726
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -153,22 +153,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 3519392949110317130}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f157b845b2dbd1d408f2b3ee89f13fd9, type: 3}
+  m_Script: {fileID: 11500000, guid: d9b3790cdb3fbb641b831d496d48e792, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WeaponManager
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWeapon
   bulletPrefabs: {fileID: 7348500214962937411, guid: 8616de1e7f5fbaa4790024a423ba4285, type: 3}
   bulletSpawn: {fileID: 2000968211253601436}
-  bulletVelocity: 50
+  bulletVelocity: 20
   bulletPrefabLifetime: 2
   normalFireCd: 0.3
-  specBulletPrefab: {fileID: 3987811691136289905, guid: ac95effb4fd5aaf4c8457f1fd622cc07, type: 3}
-  specFireCd: 4.5
-  reloadTime: 1.5
+  reloadTime: 3
   magazineSize: 10
   bulletsLeft: 10
   isReloading: 0
   ammoDisplay: {fileID: 0}
   reloadDisplay: {fileID: 0}
+  specBulletPrefab: {fileID: 3987811691136289905, guid: ac95effb4fd5aaf4c8457f1fd622cc07, type: 3}
+  specFireCd: 4.5
 --- !u!1 &5024442253660361998
 GameObject:
   m_ObjectHideFlags: 0
@@ -411,7 +411,7 @@ MonoBehaviour:
   maxHealth: 300
   keyCollected: 0
   initPos: {x: 0, y: 0, z: 0}
-  weaponManager: {fileID: 8561952218241383546}
+  weaponManager: {fileID: 0}
   DeadMenu: {fileID: 0}
 --- !u!1 &6533046023380362241
 GameObject:

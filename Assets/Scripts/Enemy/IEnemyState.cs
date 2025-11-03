@@ -52,7 +52,6 @@ public class Chasing : IEnemyState
     private EnemyManager enemy;
     private float chaseSpeed = 5f;
     private float scaledSpeed = 2.5f;
-    private float attackRange = 2f;
     private Vector3 lastKnownPlayerPosition;
     public void Enter(EnemyManager enemy)
     {
@@ -78,7 +77,7 @@ public class Chasing : IEnemyState
             Debug.Log("7.Enemy low health, switching to Hiding");
             enemy.SwitchState(new Hiding());
         }
-        else if (Vector3.Distance(enemy.transform.position, enemy.player.transform.position) < attackRange && !enemy.isScaled)
+        else if (Vector3.Distance(enemy.transform.position, enemy.player.transform.position) < enemy.attackRange && !enemy.isScaled)
         {
             Debug.Log("8.Player within attack range, switching to Attacking");
             enemy.SwitchState(new Attacking());
@@ -134,7 +133,7 @@ public class Attacking : IEnemyState
         if (Time.time >= lastAttackTime + attackCooldown)
         {
             Debug.Log("12.Enemy Attacking Player");
-            enemy.Attacking();
+            enemy.EAttacking();
             lastAttackTime = Time.time;
         }
 
