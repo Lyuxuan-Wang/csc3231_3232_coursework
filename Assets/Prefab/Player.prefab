@@ -407,6 +407,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98311db6266904e4297c874de64f952f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
+  Health: 0
+  maxHealth: 300
+  keyCollected: 0
+  initPos: {x: 0, y: 0, z: 0}
+  weaponManager: {fileID: 8561952218241383546}
+  DeadMenu: {fileID: 0}
 --- !u!1 &6533046023380362241
 GameObject:
   m_ObjectHideFlags: 0

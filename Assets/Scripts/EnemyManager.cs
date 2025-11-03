@@ -167,7 +167,7 @@ public class EnemyManager : MonoBehaviour
     }
     void Die()
     {
-        this.enabled = false;
+        this.gameObject.SetActive(false);
         if(brokenDisplay != null)
         {
             brokenDisplay.enabled = false;
@@ -212,7 +212,7 @@ public class EnemyManager : MonoBehaviour
         transform.position = initialGuardPos;
         transform.localScale = originalScale;
         SwitchState(new Guarding());
-        this.enabled = true;
+        this.gameObject.SetActive(true);
         if (brokenDisplay) brokenDisplay.enabled = false;
     }
     void OnDrawGizmos()
