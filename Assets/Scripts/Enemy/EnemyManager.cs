@@ -99,15 +99,20 @@ public class EnemyManager : MonoBehaviour
             }
         }
     }
-    public bool PlayerInRange()
+    public bool PlayerInDtcRange()
     {
         float distance = Vector3.Distance(transform.position, player.transform.position);
         return distance <= detectionRange;
     }
+    public bool PlayerInAtkRange()
+    {
+        float distance = Vector3.Distance(transform.position, player.transform.position);
+        return distance <= attackRange;
+    }
     public bool CanAttack()
     {
         float dis = Vector3.Distance(transform.position, player.transform.position);
-        return currentState is Attacking && Time.time >= lastATtime + attackCd && dis <= attackRange;
+        return Time.time >= lastATtime + attackCd && dis <= attackRange;
     }
     public void EAttacking()
     {
@@ -125,6 +130,17 @@ public class EnemyManager : MonoBehaviour
     public void MeleeAttack()
     {
         // Melee attack logic to be implemented
+    }
+    public void RotateTowardsPl()
+    {
+        if (!player) return;
+        Vector3 dirToPl = (player.transform.position - transform.position).normalized;
+        dirToPl.y = 0;
+        if(dirToPl != Vector3.zero)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(dirToPl);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 5f * Time.deltaTime);
+        }
     }
     public void TakeDamage(float damage, string hitPoint)
     {
@@ -244,7 +260,7 @@ public class EnemyManager : MonoBehaviour
         Gizmos.color = new Color(1, 0, 0, 0.3f);
         Gizmos.DrawSphere(transform.position, detectionRange);
 
-        bool playerInRange = PlayerInRange();
+        bool playerInRange = PlayerInDtcRange();
         Gizmos.color = playerInRange ? Color.green : Color.red;
         Gizmos.DrawLine(transform.position, player.transform.position);
     }

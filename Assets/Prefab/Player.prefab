@@ -158,17 +158,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWeapon
   bulletPrefabs: {fileID: 7348500214962937411, guid: 8616de1e7f5fbaa4790024a423ba4285, type: 3}
   bulletSpawn: {fileID: 2000968211253601436}
-  bulletVelocity: 20
-  bulletPrefabLifetime: 2
+  bulletVelocity: 50
+  bulletPrefabLifetime: 3
   normalFireCd: 0.3
   reloadTime: 3
   magazineSize: 10
   bulletsLeft: 10
   isReloading: 0
-  ammoDisplay: {fileID: 0}
-  reloadDisplay: {fileID: 0}
   specBulletPrefab: {fileID: 3987811691136289905, guid: ac95effb4fd5aaf4c8457f1fd622cc07, type: 3}
   specFireCd: 4.5
+  ammoDisplay: {fileID: 0}
+  reloadDisplay: {fileID: 0}
 --- !u!1 &5024442253660361998
 GameObject:
   m_ObjectHideFlags: 0

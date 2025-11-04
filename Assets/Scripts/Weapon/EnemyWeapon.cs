@@ -9,12 +9,35 @@ public class EnemyWeapon : WeaponManager
     public LayerMask obstacleLayers;
     public bool showAimDebug = false;
 
+    private Quaternion initLocalRot;
     protected override void Awake()
     {
         base.Awake();
         _enemyManager = GetComponentInParent<EnemyManager>();
 
+        initLocalRot = transform.localRotation;
+
         if (obstacleLayers.value == 0) obstacleLayers = ~LayerMask.GetMask("Enemy", "Ignore Raycast");
+    }
+    protected override void Update()
+    {
+        base.Update();
+        if(_enemyManager && _enemyManager.CanAttack()) UpdateWeaponAim();
+    }
+    private void UpdateWeaponAim()
+    {
+        if (!_enemyManager || !_enemyManager.player) return;
+        Vector3 playerPos = _enemyManager.player.transform.position;
+
+        AimAtPl(playerPos);
+    }
+    private void AimAtPl(Vector3 playerPos)
+    {
+        transform.localRotation = initLocalRot;
+        Vector3 dirToPl = transform.parent.InverseTransformDirection(playerPos - transform.position);
+
+        Quaternion targetRotation = Quaternion.LookRotation(dirToPl);
+        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, targetRotation, 10f * Time.deltaTime);
     }
     protected override bool CanShoot()
     {
@@ -59,8 +82,9 @@ public class EnemyWeapon : WeaponManager
         }
 
         bulletsLeft--;
-        GameObject bullet = Instantiate(bulletPrefabs, bulletSpawn.position, bulletSpawn.rotation);
-        bullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
+        GameObject bullet = Instantiate(bulletPrefabs, bulletSpawn.position, Quaternion.LookRotation(shootDir));
+        bullet.GetComponent<Rigidbody>().AddForce(shootDir * bulletVelocity, ForceMode.Impulse);
+
         StartCoroutine(DestroyBulletAfterTime(bullet, bulletPrefabLifetime));
 
         if (showAimDebug)
@@ -71,7 +95,7 @@ public class EnemyWeapon : WeaponManager
     }
     private Vector3 GetPredPlayerPos()
     {
-        if (_enemyManager.player) return bulletSpawn.position + bulletSpawn.forward * 10f;
+        if (!_enemyManager.player || !_enemyManager) return bulletSpawn.position + bulletSpawn.forward * 10f;
         GameObject player = _enemyManager.player;
         Vector3 playerPos = player.transform.position;
 

@@ -173,13 +173,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3368992055302416016}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0.08582874, y: 0.8006057, z: -0.10480772, w: 0.5836774}
   m_LocalPosition: {x: 0.558, y: 0.25, z: 0.09}
   m_LocalScale: {x: 0.020000001, y: 0.019999998, z: 0.020000013}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 7197747771975565911}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -15, y: 0, z: 0}
 --- !u!1 &3458479842197300909
 GameObject:
   m_ObjectHideFlags: 0
@@ -426,7 +426,7 @@ MonoBehaviour:
   player: {fileID: 6479455694013912148, guid: 29bc406b23938ca40a097808af243d15, type: 3}
   agent: {fileID: -3184312060701465564}
   navObstacle: {fileID: 3404248508987517955}
-  attackRange: 5
+  attackRange: 8
   attackCd: 1
   aimPredictionFactor: 0.6
   maxAimAngle: 30
@@ -526,14 +526,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4173496601530962425}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: 0.059584796, y: -0.7045919, z: -0.059584796, w: 0.7045919}
   m_LocalPosition: {x: 0, y: 1.434, z: 0}
   m_LocalScale: {x: 0.69, y: 0.13, z: 0.15}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 596866119627731809}
   m_Father: {fileID: 5373969772577511164}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: -9.668}
 --- !u!33 &8905251884097248186
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -625,9 +625,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyWeapon
   bulletPrefabs: {fileID: 7348500214962937411, guid: 8616de1e7f5fbaa4790024a423ba4285, type: 3}
   bulletSpawn: {fileID: 596866119627731809}
-  bulletVelocity: 20
+  bulletVelocity: 50
   bulletPrefabLifetime: 2
-  normalFireCd: 0.3
+  normalFireCd: 0.5
   reloadTime: 5
   magazineSize: 5
   bulletsLeft: 5

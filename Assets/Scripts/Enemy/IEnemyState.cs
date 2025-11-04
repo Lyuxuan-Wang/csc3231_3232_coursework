@@ -38,7 +38,7 @@ public class Guarding: IEnemyState
             Debug.Log("3.Enemy low health, switching to Hiding");
             enemy.SwitchState(new Hiding());
         }
-        else if (enemy.PlayerInRange() && !enemy.isHiding())
+        else if (enemy.PlayerInDtcRange() && !enemy.isHiding())
         {
             Debug.Log("4.Player detected, switching to Chasing");
             enemy.SwitchState(new Chasing());
@@ -77,14 +77,14 @@ public class Chasing : IEnemyState
             Debug.Log("7.Enemy low health, switching to Hiding");
             enemy.SwitchState(new Hiding());
         }
-        else if (Vector3.Distance(enemy.transform.position, enemy.player.transform.position) < enemy.attackRange && !enemy.isScaled)
+        else if (enemy.PlayerInAtkRange() && !enemy.isScaled)
         {
             Debug.Log("8.Player within attack range, switching to Attacking");
             enemy.SwitchState(new Attacking());
         }
-        else if (!enemy.PlayerInRange())
+        else if (!enemy.PlayerInDtcRange())
         {
-            Debug.Log("9.Player out of range, switching to Guarding");
+            Debug.Log("9.Player out of detection range, switching to Guarding");
             enemy.SwitchState(new Guarding());
         }
     }
@@ -116,7 +116,7 @@ public class Attacking : IEnemyState
 
         if (enemy.isScaled)
         {
-            Debug.Log("Enemy is scaled, exit Attacking");
+            Debug.Log("11.1 Enemy is scaled, exit Attacking");
             enemy.SwitchState(new Chasing());
             return;
         }
@@ -136,10 +136,17 @@ public class Attacking : IEnemyState
             enemy.EAttacking();
             lastAttackTime = Time.time;
         }
+        enemy.RotateTowardsPl();
 
-        if (!enemy.PlayerInRange())
+        if (!enemy.PlayerInAtkRange() && enemy.PlayerInDtcRange())
         {
-            Debug.Log("13.Player out of range, switching to Guarding");
+            Debug.Log("13.Player out of attack range, switching to Chasing");
+            enemy.SwitchState(new Chasing());
+        }
+
+        if (!enemy.PlayerInDtcRange())
+        {
+            Debug.Log("13.Player out of detection range, switching to Guarding");
             enemy.SwitchState(new Guarding());
         }
         else if (enemy.isHiding())
@@ -191,7 +198,7 @@ public class Hiding : IEnemyState
         currentObstacle = enemy.FindNearestObstaclePoint();
         if (currentObstacle == null)
         {
-            if (enemy.PlayerInRange())
+            if (enemy.PlayerInDtcRange())
             {
                 Debug.Log("19.No obstacle found, switching to Chasing");
                 enemy.SwitchState(new Chasing());
