@@ -10,6 +10,7 @@ public class PlayerManager : MonoBehaviour
     public float maxHealth = 300f;
     public int keyCollected;
 
+    public bool isPowerUp1 = false, isPowerUp2 = false, isPowerUp3 = false;
     [Header("Respawn")]
     public Vector3 initPos;
     [SerializeField]private WeaponManager weaponManager;
@@ -50,6 +51,29 @@ public class PlayerManager : MonoBehaviour
             other.gameObject.SetActive(false);
             eventManager?.UpdateKeyText(keyCollected);
         }
+        else if (other.CompareTag("PowerUp"))
+        {
+            if (other.gameObject.name == "PowerUp1" && !isPowerUp1) {
+                isPowerUp1 = true;
+                maxHealth = 500;
+                Health = Mathf.Min(Health+100, maxHealth);
+                Debug.Log("Max HP Up!");
+                Destroy(other.gameObject);
+            }
+            if (other.gameObject.name == "PowerUp2" && !isPowerUp2) {
+                isPowerUp2 = true;
+                weaponManager.magazineSize += 10;
+                weaponManager.normalFireCd = 0.4f;
+                Debug.Log("Weapon Upgrade!");
+                Destroy(other.gameObject);
+
+            }
+            if (other.gameObject.name == "PowerUp3" && !isPowerUp3) {
+                isPowerUp3 = true;
+                Debug.Log("Damage UP!");
+                Destroy(other.gameObject);
+            }
+        }
     }
     void Update()
     {
@@ -65,7 +89,7 @@ public class PlayerManager : MonoBehaviour
         DeadMenu.gameObject.SetActive(true);
         Time.timeScale = 0;
     }
-    
+
     public void ResetPlayer()
     {
         Debug.Log("Reset Player");
@@ -78,6 +102,17 @@ public class PlayerManager : MonoBehaviour
         foreach (var enemyManager in enemyManagerList) enemyManager?.ResetEnemy();
         DeadMenu.gameObject.SetActive(false);
         Time.timeScale = 1;
-        
+
+    }
+    
+    public void ResetPowerUps()
+    {
+        isPowerUp1 = false;
+        isPowerUp2 = false;
+        isPowerUp3 = false;
+
+        maxHealth = 300;
+        weaponManager.magazineSize = 10;
+        weaponManager.normalFireCd = 0.7f;
     }
 }

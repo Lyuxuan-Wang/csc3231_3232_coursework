@@ -67,11 +67,12 @@ public class EventManager : MonoBehaviour
         Time.timeScale = 1;
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
-        
+
         WinMenu.gameObject.SetActive(false);
         playerWeapon.ammoDisplay.enabled=true;
         playerWeapon.reloadDisplay.enabled=true;
         playerManager.keyCollected = 0;
+        playerManager.ResetPowerUps();
         playerManager.ResetPlayer();
         foreach (var enemyManager in enemyManagerList) enemyManager?.ResetEnemy();
     }

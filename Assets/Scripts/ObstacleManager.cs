@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 public class ObstacleManager : MonoBehaviour
 {
-    public int hp;
+    public float hp;
     public Material damagedMaterial;
     public GameObject[] debrisPrefab;
     public float repeatDtime; 
@@ -18,7 +18,7 @@ public class ObstacleManager : MonoBehaviour
         meshRenderer = GetComponent<MeshRenderer>();
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(float damage)
     {
         hp -= damage;
         if (hp > 0 && !isDamaged)

@@ -5,31 +5,44 @@ public class BulletManager : MonoBehaviour
     public float damage = 50f;
     void OnTriggerEnter(Collider other)
     {
+        PlayerManager player = other.GetComponentInParent<PlayerManager>();
         if (other.CompareTag("weakPoint"))
         {
             EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
-            if (enemy != null)
+            if (!player.isPowerUp3)
             {
                 Debug.Log("Hit weak point");
                 enemy.TakeDamage(damage, "weakPoint");
+            }
+            else
+            {
+                enemy.TakeDamage(damage * 2, "weakPoint");
             }
             Destroy(gameObject);
         }
         else if (other.CompareTag("EnemyBody"))
         {
             EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
-            if (enemy != null)
+            if (!player.isPowerUp3)
             {
                 enemy.TakeDamage(damage, "enemyBody");
             }
+            else
+            {
+                enemy.TakeDamage(damage * 2, "enemyBody");
+            }
             Destroy(gameObject);
         }
-        else if(other.CompareTag("Obstacle"))
+        else if (other.CompareTag("Obstacle"))
         {
             ObstacleManager obstacle = other.GetComponent<ObstacleManager>();
-            if (obstacle != null)
+            if (!player.isPowerUp3)
             {
-                obstacle.TakeDamage((int)damage);
+                obstacle.TakeDamage(damage);
+            }
+            else
+            {
+                obstacle.TakeDamage(damage * 2);
             }
             Destroy(gameObject);
         }

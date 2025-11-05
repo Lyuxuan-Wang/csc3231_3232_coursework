@@ -10,7 +10,7 @@ public abstract class WeaponManager : MonoBehaviour
     public float bulletPrefabLifetime = 2f;
 
     [Header("Normal Fire")]
-    public float normalFireCd = 0.3f;
+    public float normalFireCd = 0.7f;
     protected float lastNormalFireTime = 0f;
 
     [Header("Reload")]
