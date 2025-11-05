@@ -69,11 +69,11 @@ public class PlayerManager : MonoBehaviour
     public void ResetPlayer()
     {
         Debug.Log("Reset Player");
-        // dont reset key collections
+        // dont reset key collections and powerups
         Health = maxHealth;
         isDead = false;
         isResetting = false;
-
+        transform.position = initPos;
         weaponManager.ResetWeapon();
         foreach (var enemyManager in enemyManagerList) enemyManager?.ResetEnemy();
         DeadMenu.gameObject.SetActive(false);
