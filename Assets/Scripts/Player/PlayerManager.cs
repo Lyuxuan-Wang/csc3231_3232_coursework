@@ -10,8 +10,9 @@ public class PlayerManager : MonoBehaviour
     public float Health;
     public float maxHealth = 300f;
     public int keyCollected;
-
     public bool isPowerUp1 = false, isPowerUp2 = false, isPowerUp3 = false;
+    [SerializeField] private HPcontroller _hp;
+    [SerializeField] private TextMeshProUGUI _hpNumber;
     [Header("Respawn")]
     public Vector3 initPos;
     [SerializeField]private WeaponManager weaponManager;
@@ -24,6 +25,9 @@ public class PlayerManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        Health = maxHealth;
+        _hp.UpdateHP(maxHealth, Health);
+        _hpNumber.text = maxHealth + "/" + Health;
     }
     void Start()
     {
@@ -61,8 +65,10 @@ public class PlayerManager : MonoBehaviour
             if (other.gameObject.name == "PowerUp1" && !isPowerUp1) {
                 isPowerUp1 = true;
                 maxHealth = 500;
-                Health = Mathf.Min(Health+100, maxHealth);
+                Health = Mathf.Min(Health+200, maxHealth);
                 Debug.Log("Max HP Up!");
+                _hp.UpdateHP(maxHealth, Health);
+                _hpNumber.text = Health + "/" + maxHealth;
                 Destroy(other.gameObject);
             }
             if (other.gameObject.name == "PowerUp2" && !isPowerUp2) {
@@ -87,11 +93,18 @@ public class PlayerManager : MonoBehaviour
             DeadMenuDis();
         }
     }
-    
+
     void DeadMenuDis()
     {
         DeadMenu.gameObject.SetActive(true);
         Time.timeScale = 0;
+    }
+    
+    public void TakeDamage(float damage)
+    {
+        Health -= damage;
+        _hp.UpdateHP(maxHealth, Health);
+        _hpNumber.text = maxHealth + "/" + Health;
     }
 
     public void ResetPlayer()

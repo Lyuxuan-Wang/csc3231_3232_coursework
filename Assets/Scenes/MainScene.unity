@@ -4037,6 +4037,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1040272621}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1075306152 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9189523772749230334, guid: 1a8b83fc19cea354abf094f26b9a30a8, type: 3}
+  m_PrefabInstance: {fileID: 532416846}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &1120582438 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 161122377639190012, guid: 1a8b83fc19cea354abf094f26b9a30a8, type: 3}
+  m_PrefabInstance: {fileID: 532416846}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1134433902
 GameObject:
   m_ObjectHideFlags: 0
@@ -4702,6 +4724,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5373969772577511164, guid: e6f7ca0e02a50b54ba247e99e2cdd433, type: 3}
   m_PrefabInstance: {fileID: 1348308006}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1351104727 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1744724794011128113, guid: e6f7ca0e02a50b54ba247e99e2cdd433, type: 3}
+  m_PrefabInstance: {fileID: 1348308006}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d6d195de70218241ad7930f37e654ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HPcontroller
 --- !u!1 &1509700212
 GameObject:
   m_ObjectHideFlags: 0
@@ -6108,9 +6141,17 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -5690929888359110294, guid: 29bc406b23938ca40a097808af243d15, type: 3}
+      propertyPath: _hp
+      value: 
+      objectReference: {fileID: 1351104727}
+    - target: {fileID: -5690929888359110294, guid: 29bc406b23938ca40a097808af243d15, type: 3}
       propertyPath: DeadMenu
       value: 
       objectReference: {fileID: 532416847}
+    - target: {fileID: -5690929888359110294, guid: 29bc406b23938ca40a097808af243d15, type: 3}
+      propertyPath: _hpNumber
+      value: 
+      objectReference: {fileID: 1120582438}
     - target: {fileID: -5690929888359110294, guid: 29bc406b23938ca40a097808af243d15, type: 3}
       propertyPath: initPos.x
       value: 44.612
@@ -6167,6 +6208,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6408524286101273726, guid: 29bc406b23938ca40a097808af243d15, type: 3}
+      propertyPath: _SpecCd
+      value: 
+      objectReference: {fileID: 1075306152}
     - target: {fileID: 6408524286101273726, guid: 29bc406b23938ca40a097808af243d15, type: 3}
       propertyPath: ammoDisplay
       value: 

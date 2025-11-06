@@ -1,10 +1,12 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 public class PlayerWeapon : WeaponManager
 {
     [Header("Sepcial Fire")]
     public GameObject specBulletPrefab;
     public float specFireCd = 4.5f;
+    [SerializeField] private Image _SpecCd;
     private float lastSpecFireTime = 0f;
 
     [Header("UI")]
@@ -33,6 +35,7 @@ public class PlayerWeapon : WeaponManager
         }
 
         UpdateAmmoDisplay();
+        UpdateSpecCd();
     }
     protected override bool CanShoot()
     {
@@ -43,6 +46,16 @@ public class PlayerWeapon : WeaponManager
         GameObject specBullet = Instantiate(specBulletPrefab, bulletSpawn.position, bulletSpawn.rotation); //using same spawn position
         specBullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
         StartCoroutine(DestroyBulletAfterTime(specBullet, bulletPrefabLifetime));
+    }
+    public void UpdateSpecCd()
+    {
+        if(lastSpecFireTime <= 0)
+        {
+            _SpecCd.fillAmount = 1f;
+            return;
+        }
+        float remainingSCd = lastSpecFireTime + specFireCd - Time.time;
+        _SpecCd.fillAmount = remainingSCd > 0 ? remainingSCd / specFireCd : 1f;
     }
     public override void Reload()
     {
