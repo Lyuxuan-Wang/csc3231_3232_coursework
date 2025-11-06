@@ -5,7 +5,7 @@ public class BulletManager : MonoBehaviour
     public float damage = 50f;
     void OnTriggerEnter(Collider other)
     {
-        PlayerManager player = other.GetComponentInParent<PlayerManager>();
+        PlayerManager player = PlayerManager.Instance;
         if (other.CompareTag("weakPoint"))
         {
             EnemyManager enemy = other.GetComponentInParent<EnemyManager>();

@@ -11,6 +11,7 @@ public class EnemyManager : MonoBehaviour
     public float health;
     public float maxHealth;
     public float weakPointHealth;
+    [SerializeField] private HPcontroller _hp;
     public float detectionRange;
     public bool isAttacking = false;
     public IEnemyState currentState;
@@ -49,6 +50,7 @@ public class EnemyManager : MonoBehaviour
             enemyRb.maxAngularVelocity = 0f;
         }
         health = maxHealth - weakPointHealth;
+        _hp.UpdateHP(maxHealth, weakPointHealth + health);
         weaponManager = GetComponentInChildren<WeaponManager>();
 
         // State
@@ -166,6 +168,8 @@ public class EnemyManager : MonoBehaviour
         {
             Die();
         }
+        
+        _hp.UpdateHP(maxHealth, weakPointHealth + health);
     }
     public void WeaknessBreak()
     {
@@ -216,12 +220,13 @@ public class EnemyManager : MonoBehaviour
     public void ScaleUp(float scaleMultiplier)
     {
         if (isScaled) return;
+        if (!agent && agent.enabled) agent.enabled = false;
         Vector3 originalPos = transform.position;
         transform.localScale = originalScale * scaleMultiplier;
 
         if (enemyCollider)
         {
-            float newHeight = originalColHeight;
+            float newHeight = originalColHeight * scaleMultiplier;
             float heightOffset = (newHeight - originalColHeight) / 2f;
             transform.position = new Vector3(originalPos.x, originalPos.y + heightOffset, originalPos.z);
 
@@ -229,10 +234,14 @@ public class EnemyManager : MonoBehaviour
             enemyCollider.center = new Vector3(0, originalCenterY * scaleMultiplier, 0);
         }
         isScaled = true;
+
+        agent.enabled = true;
+        agent.Warp(transform.position);
     }
     public void ScaleDown()
     {
         if (!isScaled) return;
+        if (!agent && agent.enabled) agent.enabled = false;
         Vector3 originalPos = transform.position;
         transform.localScale = originalScale;
 
@@ -245,6 +254,9 @@ public class EnemyManager : MonoBehaviour
             enemyCollider.center = new Vector3(0, originalCenterY, 0);
         }
         isScaled = false;
+        
+        agent.enabled = true;
+        agent.Warp(transform.position);
     }
     public void ResetEnemy()
     {

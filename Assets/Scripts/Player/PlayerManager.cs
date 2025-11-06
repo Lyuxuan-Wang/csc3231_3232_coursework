@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using TMPro;
 public class PlayerManager : MonoBehaviour
 {
+    public static PlayerManager Instance { get; private set; }
     [Header("Player status")]
     public float Health;
     public float maxHealth = 300f;
@@ -20,6 +21,10 @@ public class PlayerManager : MonoBehaviour
     private bool isResetting;
     public TextMeshProUGUI DeadMenu;
     private Button[] deadMenuButtons;
+    void Awake()
+    {
+        Instance = this;
+    }
     void Start()
     {
         initPos = transform.position;
@@ -66,7 +71,6 @@ public class PlayerManager : MonoBehaviour
                 weaponManager.normalFireCd = 0.4f;
                 Debug.Log("Weapon Upgrade!");
                 Destroy(other.gameObject);
-
             }
             if (other.gameObject.name == "PowerUp3" && !isPowerUp3) {
                 isPowerUp3 = true;

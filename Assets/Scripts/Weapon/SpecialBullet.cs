@@ -8,12 +8,13 @@ public class SpecialBullet : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (hasTriggered) return;
+        Debug.Log($"SpecialBullet hit: {other.name}, tag: {other.tag}, position: {other.transform.position}");
 
         if ((other.CompareTag("EnemyBody") || other.CompareTag("weakPoint")) && !hasTriggered)
         {
             hasTriggered = true;
-            Transform enemyTf = other.transform.root;
-            EnemyManager enemyManager = enemyTf.GetComponent<EnemyManager>();
+            EnemyManager enemyManager = other.GetComponentInParent<EnemyManager>();
+            
             if (enemyManager)
             {
                 if (!enemyManager.isScaled)
