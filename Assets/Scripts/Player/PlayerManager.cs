@@ -10,12 +10,16 @@ public class PlayerManager : MonoBehaviour
     public float Health;
     public float maxHealth = 300f;
     public int keyCollected;
-    public bool isPowerUp1 = false, isPowerUp2 = false, isPowerUp3 = false;
-    [SerializeField] private HPcontroller _hp;
-    [SerializeField] private TextMeshProUGUI _hpNumber;
+    public bool isPowerUp2 = false, isPowerUp3 = false;
+    private GameObject[] powerUps;
+    private int indexForPowerUps=0;
+    public HPcontroller _hp;
+    [SerializeField] private TextMeshProUGUI _hpNumber, dialog;
+    [SerializeField] private PlayerController playerController; 
+    private Coroutine dialogCor;
     [Header("Respawn")]
     public Vector3 initPos;
-    [SerializeField]private WeaponManager weaponManager;
+    [SerializeField]private PlayerWeapon weaponManager;
     private List<EnemyManager> enemyManagerList = new List<EnemyManager>();
     private EventManager eventManager;
     private bool isDead;
@@ -27,12 +31,12 @@ public class PlayerManager : MonoBehaviour
         Instance = this;
         Health = maxHealth;
         UpdateHP();
+        powerUps = new GameObject[20];
     }
     void Start()
     {
         initPos = transform.position;
 
-        weaponManager = GetComponentInChildren<WeaponManager>();
         EnemyManager[] allEM = FindObjectsOfType<EnemyManager>();
         enemyManagerList.AddRange(allEM);
         eventManager = FindObjectOfType<EventManager>();
@@ -41,7 +45,12 @@ public class PlayerManager : MonoBehaviour
 
         if (deadMenuButtons.Length >= 2)
         {
-            deadMenuButtons[0].onClick.AddListener(() => { ResetPlayer(); });
+            deadMenuButtons[0].onClick.AddListener(() => {
+                DeadMenu.gameObject.SetActive(false);
+                Time.timeScale = 1;
+                ResetPlayer();
+
+            });
             deadMenuButtons[1].onClick.AddListener(() =>
             {
                 eventManager?.StartNewGame();
@@ -65,27 +74,52 @@ public class PlayerManager : MonoBehaviour
         }
         else if (other.CompareTag("PowerUp"))
         {
-            if (other.gameObject.name == "PowerUp1" && !isPowerUp1) {
-                isPowerUp1 = true;
-                maxHealth = 500;
-                Health = Mathf.Min(Health+200, maxHealth);
-                Debug.Log("Max HP Up!");
+            if (other.gameObject.name == "PowerUp1")
+            {
+                maxHealth += 200;
+                Health = Mathf.Min(Health + 200, maxHealth);
+                StartCoroutine(ShowDialog(2f, "Max HP Up!"));
                 UpdateHP();
-                Destroy(other.gameObject);
+                other.gameObject.SetActive(false);
+                powerUps[indexForPowerUps] = other.gameObject;
+                indexForPowerUps++;
             }
-            if (other.gameObject.name == "PowerUp2" && !isPowerUp2) {
+            if (other.gameObject.name == "PowerUp2" && !isPowerUp2)
+            {
                 isPowerUp2 = true;
                 weaponManager.magazineSize += 10;
                 weaponManager.normalFireCd = 0.4f;
-                Debug.Log("Weapon Upgrade!");
-                Destroy(other.gameObject);
+                StartCoroutine(ShowDialog(2f, "Weapon Upgrade!"));
+                other.gameObject.SetActive(false);
+                powerUps[indexForPowerUps] = other.gameObject;
+                indexForPowerUps++;
             }
-            if (other.gameObject.name == "PowerUp3" && !isPowerUp3) {
+            if (other.gameObject.name == "PowerUp3" && !isPowerUp3)
+            {
                 isPowerUp3 = true;
-                Debug.Log("Damage UP!");
-                Destroy(other.gameObject);
+                StartCoroutine(ShowDialog(2f, "Damage UP!"));
+                other.gameObject.SetActive(false);
+                powerUps[indexForPowerUps] = other.gameObject;
+                indexForPowerUps++;
             }
         }
+        else if (other.CompareTag("hpCapsule"))
+        {
+            StartCoroutine(ShowDialog(2f, "You got healed"));
+            Health = Mathf.Min(Health + 50, maxHealth);
+            UpdateHP();
+            Destroy(other.gameObject);
+        }
+    }
+
+    private IEnumerator ShowDialog(float duration, string text)
+    {
+        Debug.Log("enter Coroutine: " + text);
+        if (dialogCor != null) StopCoroutine(dialogCor);
+        dialog.text = text;
+        yield return new WaitForSecondsRealtime(duration);
+        dialog.text = " ";
+        dialogCor = null;
     }
     void Update()
     {
@@ -100,6 +134,7 @@ public class PlayerManager : MonoBehaviour
     {
         DeadMenu.gameObject.SetActive(true);
         Time.timeScale = 0;
+
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
     }
@@ -113,29 +148,48 @@ public class PlayerManager : MonoBehaviour
     public void ResetPlayer()
     {
         Debug.Log("Reset Player");
-        // dont reset key collections and powerups
+        playerController.ResetSpeed();
+        StartCoroutine(ResetPlayerCor());
+    }
+    
+    private IEnumerator ResetPlayerCor()
+    {
+        isResetting = true;
+        eventManager.CleanupAllBullets();
+        yield return new WaitForFixedUpdate();
         Health = maxHealth;
         UpdateHP();
         isDead = false;
-        isResetting = false;
-        transform.position = initPos;
-        weaponManager.ResetWeapon();
-        foreach (var enemyManager in enemyManagerList) enemyManager?.ResetEnemy();
+        _hp.enabled = true;
+        _hpNumber.enabled = true;
         DeadMenu.gameObject.SetActive(false);
         Time.timeScale = 1;
 
+        transform.position = initPos;
+
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
+
+        playerController.ResetSpeed();
+        yield return new WaitForFixedUpdate();
+        isResetting = false;
     }
-    
+
     public void ResetPowerUps()
     {
-        isPowerUp1 = false;
         isPowerUp2 = false;
         isPowerUp3 = false;
-
         maxHealth = 300;
         weaponManager.magazineSize = 10;
         weaponManager.normalFireCd = 0.7f;
+
+        indexForPowerUps = 0;
+        if (powerUps != null)
+        {
+            foreach (GameObject powerUp in powerUps)
+            {
+                if(powerUp != null) powerUp.SetActive(true);
+            }
+        }
     }
 }

@@ -13,9 +13,13 @@ public class ObstacleManager : MonoBehaviour
     private MeshRenderer meshRenderer;
     private bool isDamaged = false;
     public NavMeshObstacle navObstacle;
+
+    private List<GameObject> spawnedDeb = new List<GameObject>();
+    private Material originalMaterial;
     void Start()
     {
         meshRenderer = GetComponent<MeshRenderer>();
+        originalMaterial = meshRenderer.material;
     }
 
     public void TakeDamage(float damage)
@@ -49,6 +53,7 @@ public class ObstacleManager : MonoBehaviour
         for (int i = 0; i < repeatDtime; i++)
         {
             GameObject debris = Instantiate(debrisPrefab[0], transform.position, Random.rotation);
+            spawnedDeb.Add(debris);
             Rigidbody rb = debris.GetComponent<Rigidbody>();
             if (rb != null)
             {
@@ -61,5 +66,21 @@ public class ObstacleManager : MonoBehaviour
             navObstacle.enabled = false;
         }
     }
+    public void ResetObstacle()
+    {
+        foreach (GameObject debris in spawnedDeb)
+        {
+            if (debris != null) Destroy(debris);
+        }
+        spawnedDeb.Clear();
 
+        hp = 200;
+        isDamaged = false;
+
+        MeshCollider meshCollider = GetComponent<MeshCollider>();
+        if (meshCollider != null) meshCollider.enabled = true;
+        GetComponent<Collider>().enabled = true;
+        if (meshRenderer != null) meshRenderer.enabled = true;
+        if (navObstacle != null) navObstacle.enabled = true;
+    }
 }

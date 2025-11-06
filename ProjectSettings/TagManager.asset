@@ -10,6 +10,10 @@ TagManager:
   - Enemy
   - Key
   - PowerUp
+  - Box
+  - hpCapsule
+  - Bullet
+  - SpecialBullet
   layers:
   - Default
   - TransparentFX

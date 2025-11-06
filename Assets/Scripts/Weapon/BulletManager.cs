@@ -51,5 +51,17 @@ public class BulletManager : MonoBehaviour
             player.TakeDamage(damage);
             Destroy(gameObject);
         }
+        else if (other.CompareTag("Box"))
+        {
+            BoxManager box = other.GetComponent<BoxManager>();
+            if (!player.isPowerUp3)
+            {
+                box.TakeDamage(damage);
+            }
+            else
+            {
+                box.TakeDamage(damage * 2);
+            }
+        }
     }
 }

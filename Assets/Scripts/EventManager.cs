@@ -16,7 +16,6 @@ public class EventManager : MonoBehaviour
     void Start()
     {
         playerManager = FindObjectOfType<PlayerManager>();
-        player = playerManager.gameObject;
         playerWeapon = player.GetComponentInChildren<PlayerWeapon>();
         EnemyManager[] allEM = FindObjectsOfType<EnemyManager>();
         enemyManagerList.AddRange(allEM);
@@ -46,8 +45,10 @@ public class EventManager : MonoBehaviour
     public void Win()
     {
         Task.enabled = false;
-        playerWeapon.ammoDisplay.enabled=false;
-        playerWeapon.reloadDisplay.enabled=false;
+        playerManager._hp.gameObject.SetActive(false);
+        playerWeapon._SpecCd.enabled = false;
+        playerWeapon.ammoDisplay.enabled = false;
+        playerWeapon.reloadDisplay.enabled = false;
 
         WinMenu.gameObject.SetActive(true);
         Time.timeScale = 0;
@@ -57,21 +58,39 @@ public class EventManager : MonoBehaviour
     }
     public void StartNewGame()
     {
-        /*if (navMeshSurface != null)
-        {
-            navMeshSurface.BuildNavMesh();
-        }*/
-        
         Time.timeScale = 1;
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
 
+        CleanupAllBullets();
+
+        BoxManager[] allBoxes = FindObjectsOfType<BoxManager>();
+        foreach (BoxManager box in allBoxes) box.ResetBox();
+
+        ObstacleManager[] allObst = FindObjectsOfType<ObstacleManager>();
+        foreach (ObstacleManager obstacle in allObst) obstacle.ResetObstacle();
+
         WinMenu.gameObject.SetActive(false);
-        playerWeapon.ammoDisplay.enabled=true;
-        playerWeapon.reloadDisplay.enabled=true;
+
         playerManager.keyCollected = 0;
         playerManager.ResetPowerUps();
         playerManager.ResetPlayer();
+        playerWeapon.ResetWeapon();
         foreach (var enemyManager in enemyManagerList) enemyManager?.ResetEnemy();
+    }
+    
+    public void CleanupAllBullets()
+    {
+        GameObject[] bullets = GameObject.FindGameObjectsWithTag("Bullet");
+        foreach (GameObject bullet in bullets)
+        {
+            DestroyImmediate(bullet);
+        }
+    
+        GameObject[] specBullets = GameObject.FindGameObjectsWithTag("SpecialBullet");
+        foreach (GameObject bullet in specBullets)
+        {
+            DestroyImmediate(bullet);
+        }
     }
 }

@@ -167,6 +167,7 @@ MonoBehaviour:
   isReloading: 0
   specBulletPrefab: {fileID: 3987811691136289905, guid: ac95effb4fd5aaf4c8457f1fd622cc07, type: 3}
   specFireCd: 4.5
+  _SpecCd: {fileID: 0}
   ammoDisplay: {fileID: 0}
   reloadDisplay: {fileID: 0}
 --- !u!1 &5024442253660361998
@@ -410,8 +411,14 @@ MonoBehaviour:
   Health: 0
   maxHealth: 300
   keyCollected: 0
-  initPos: {x: 0, y: 0, z: 0}
-  weaponManager: {fileID: 0}
+  isPowerUp2: 0
+  isPowerUp3: 0
+  _hp: {fileID: 0}
+  _hpNumber: {fileID: 0}
+  dialog: {fileID: 0}
+  playerController: {fileID: 1818082429185276618}
+  initPos: {x: 44.612, y: 1.14, z: -52.43}
+  weaponManager: {fileID: 6408524286101273726}
   DeadMenu: {fileID: 0}
 --- !u!1 &6533046023380362241
 GameObject:

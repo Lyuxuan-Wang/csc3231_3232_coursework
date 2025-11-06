@@ -6,7 +6,7 @@ public class PlayerWeapon : WeaponManager
     [Header("Sepcial Fire")]
     public GameObject specBulletPrefab;
     public float specFireCd = 4.5f;
-    [SerializeField] private Image _SpecCd;
+    public Image _SpecCd;
     private float lastSpecFireTime = 0f;
 
     [Header("UI")]
@@ -20,6 +20,7 @@ public class PlayerWeapon : WeaponManager
     protected override void Update()
     {
         base.Update();
+        //if (Time.timeScale == 0) return;
         // Special Shoot
         if (Input.GetKeyDown(KeyCode.Mouse1)
             && Time.time >= lastSpecFireTime + specFireCd
@@ -45,6 +46,7 @@ public class PlayerWeapon : WeaponManager
     {
         GameObject specBullet = Instantiate(specBulletPrefab, bulletSpawn.position, bulletSpawn.rotation); //using same spawn position
         specBullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
+        specBullet.tag = "SpecialBullet";
         StartCoroutine(DestroyBulletAfterTime(specBullet, bulletPrefabLifetime));
     }
     public void UpdateSpecCd()
@@ -76,8 +78,11 @@ public class PlayerWeapon : WeaponManager
     {
         base.ResetWeapon();
         lastSpecFireTime = 0f;
-
+        ammoDisplay.enabled = true;
+        _SpecCd.enabled = true;
         reloadDisplay.enabled = false;
         UpdateAmmoDisplay();
+        StopAllCoroutines();
+        isReloading = false;
     }
 }

@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
     float horizontalInput;
     float verticalInput;
     Vector3 moveDirection;
+    bool isRespawnLock = false;
     [Header("Ground Check")]
     public float groundDrag;
     public float playerHeight;
@@ -25,7 +26,13 @@ public class PlayerController : MonoBehaviour
     {
         // ground check
         grounded = Physics.Raycast(transform.position, Vector3.down, playerHeight * 0.5f + 0.2f, whatIsGround);
-
+        if (isRespawnLock){
+            if (playerRb != null && playerRb.linearVelocity.magnitude > 0.1f)
+            {
+                playerRb.linearVelocity = Vector3.zero;
+            }
+            return;
+        }
         horizontalInput = Input.GetAxis("Horizontal");
         verticalInput = Input.GetAxis("Vertical");
         moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
@@ -42,11 +49,29 @@ public class PlayerController : MonoBehaviour
     {
         Vector3 flatVel = new Vector3(playerRb.linearVelocity.x, 0f, playerRb.linearVelocity.z);
 
-        // limit velocity if needed
+        // limit velocity
         if (flatVel.magnitude > moveSpeed)
         {
             Vector3 limitedVel = flatVel.normalized * moveSpeed;
             playerRb.linearVelocity = new Vector3(limitedVel.x, playerRb.linearVelocity.y, limitedVel.z);
         }
+    }
+
+    public void ResetSpeed()
+    {
+        isRespawnLock = true;
+        playerRb = GetComponent<Rigidbody>();
+        playerRb.linearVelocity = Vector3.zero;
+        playerRb.angularVelocity = Vector3.zero;
+        playerRb.Sleep();
+        playerRb.linearDamping = 100f;
+        StartCoroutine(UnlockRespawnAfterFrame());
+    }
+    private IEnumerator UnlockRespawnAfterFrame()
+    {
+        yield return new WaitForFixedUpdate();
+        isRespawnLock = false;
+        playerRb.WakeUp();
+        playerRb.linearDamping = groundDrag;
     }
 }

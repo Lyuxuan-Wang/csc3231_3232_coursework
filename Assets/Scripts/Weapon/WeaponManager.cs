@@ -46,11 +46,12 @@ public abstract class WeaponManager : MonoBehaviour
         bulletsLeft--;
         GameObject bullet = Instantiate(bulletPrefabs, bulletSpawn.position, bulletSpawn.rotation);
         bullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
+        bullet.tag = "Bullet";
         StartCoroutine(DestroyBulletAfterTime(bullet, bulletPrefabLifetime));
     }
     protected IEnumerator DestroyBulletAfterTime(GameObject bullet, float delay)
     {
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSecondsRealtime(delay);
         Destroy(bullet);
     }
     public virtual void Reload()
