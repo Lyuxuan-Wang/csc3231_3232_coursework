@@ -46,7 +46,6 @@ public class EventManager : MonoBehaviour
     public void Win()
     {
         Task.enabled = false;
-        //player.GetComponentInChildren<weapon>().gameObject.SetActive(false);
         playerWeapon.ammoDisplay.enabled=false;
         playerWeapon.reloadDisplay.enabled=false;
 
@@ -63,7 +62,6 @@ public class EventManager : MonoBehaviour
             navMeshSurface.BuildNavMesh();
         }*/
         
-        //player.GetComponentInChildren<weapon>().gameObject.SetActive(true);
         Time.timeScale = 1;
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;

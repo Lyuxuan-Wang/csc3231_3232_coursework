@@ -26,13 +26,12 @@ public class PlayerManager : MonoBehaviour
     {
         Instance = this;
         Health = maxHealth;
-        _hp.UpdateHP(maxHealth, Health);
-        _hpNumber.text = maxHealth + "/" + Health;
+        UpdateHP();
     }
     void Start()
     {
         initPos = transform.position;
-        
+
         weaponManager = GetComponentInChildren<WeaponManager>();
         EnemyManager[] allEM = FindObjectsOfType<EnemyManager>();
         enemyManagerList.AddRange(allEM);
@@ -40,7 +39,7 @@ public class PlayerManager : MonoBehaviour
 
         deadMenuButtons = DeadMenu.gameObject.GetComponentsInChildren<Button>(true);
 
-        if(deadMenuButtons.Length >= 2)
+        if (deadMenuButtons.Length >= 2)
         {
             deadMenuButtons[0].onClick.AddListener(() => { ResetPlayer(); });
             deadMenuButtons[1].onClick.AddListener(() =>
@@ -49,8 +48,12 @@ public class PlayerManager : MonoBehaviour
                 Time.timeScale = 1;
             });
         }
-
         ResetPlayer();
+    }
+    public void UpdateHP()
+    {
+        _hp.UpdateHP(maxHealth, Health);
+        _hpNumber.text = Health + "/" + maxHealth;
     }
     void OnTriggerEnter(Collider other)
     {
@@ -67,8 +70,7 @@ public class PlayerManager : MonoBehaviour
                 maxHealth = 500;
                 Health = Mathf.Min(Health+200, maxHealth);
                 Debug.Log("Max HP Up!");
-                _hp.UpdateHP(maxHealth, Health);
-                _hpNumber.text = Health + "/" + maxHealth;
+                UpdateHP();
                 Destroy(other.gameObject);
             }
             if (other.gameObject.name == "PowerUp2" && !isPowerUp2) {
@@ -98,13 +100,14 @@ public class PlayerManager : MonoBehaviour
     {
         DeadMenu.gameObject.SetActive(true);
         Time.timeScale = 0;
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
     }
     
     public void TakeDamage(float damage)
     {
         Health -= damage;
-        _hp.UpdateHP(maxHealth, Health);
-        _hpNumber.text = maxHealth + "/" + Health;
+        UpdateHP();
     }
 
     public void ResetPlayer()
@@ -112,6 +115,7 @@ public class PlayerManager : MonoBehaviour
         Debug.Log("Reset Player");
         // dont reset key collections and powerups
         Health = maxHealth;
+        UpdateHP();
         isDead = false;
         isResetting = false;
         transform.position = initPos;
@@ -120,6 +124,8 @@ public class PlayerManager : MonoBehaviour
         DeadMenu.gameObject.SetActive(false);
         Time.timeScale = 1;
 
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
     }
     
     public void ResetPowerUps()

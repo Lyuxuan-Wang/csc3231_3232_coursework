@@ -46,5 +46,10 @@ public class BulletManager : MonoBehaviour
             }
             Destroy(gameObject);
         }
+        else if (other.CompareTag("Player"))
+        {
+            player.TakeDamage(damage);
+            Destroy(gameObject);
+        }
     }
 }
