@@ -427,8 +427,8 @@ MonoBehaviour:
   player: {fileID: 6479455694013912148, guid: 29bc406b23938ca40a097808af243d15, type: 3}
   agent: {fileID: -3184312060701465564}
   navObstacle: {fileID: 3404248508987517955}
-  attackRange: 8
-  attackCd: 1
+  attackRange: 5
+  attackCd: 1.5
   aimPredictionFactor: 0.6
   maxAimAngle: 30
   advancedAiming: 1

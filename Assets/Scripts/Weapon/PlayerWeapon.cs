@@ -41,11 +41,23 @@ public class PlayerWeapon : WeaponManager
     {
         return Input.GetKey(KeyCode.Mouse0);
     }
+    public override void Shoot()
+    {
+        bulletsLeft--;
+        GameObject bullet = Instantiate(bulletPrefabs, bulletSpawn.position, bulletSpawn.rotation);
+        bullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
+        bullet.tag = "Bullet";
+        BulletManager bulletManager = bullet.GetComponent<BulletManager>();
+        bulletManager.owner = BulletOwner.Player;
+        StartCoroutine(DestroyBulletAfterTime(bullet, bulletPrefabLifetime));
+    }
     public void SpecialShoot()
     {
         GameObject specBullet = Instantiate(specBulletPrefab, bulletSpawn.position, bulletSpawn.rotation); //using same spawn position
         specBullet.GetComponent<Rigidbody>().AddForce(bulletSpawn.forward.normalized * bulletVelocity, ForceMode.Impulse);
         specBullet.tag = "SpecialBullet";
+        BulletManager bulletManager = specBullet.GetComponent<BulletManager>();
+        bulletManager.owner = BulletOwner.Player;
         StartCoroutine(DestroyBulletAfterTime(specBullet, bulletPrefabLifetime));
     }
     public void UpdateSpecCd()

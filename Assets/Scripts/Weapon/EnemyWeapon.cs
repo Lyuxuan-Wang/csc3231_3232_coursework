@@ -84,6 +84,8 @@ public class EnemyWeapon : WeaponManager
         bulletsLeft--;
         GameObject bullet = Instantiate(bulletPrefabs, bulletSpawn.position, Quaternion.LookRotation(shootDir));
         bullet.GetComponent<Rigidbody>().AddForce(shootDir * bulletVelocity, ForceMode.Impulse);
+        BulletManager bulletManager = bullet.GetComponent<BulletManager>();
+        bulletManager.owner = BulletOwner.Enemy;
 
         StartCoroutine(DestroyBulletAfterTime(bullet, bulletPrefabLifetime));
 

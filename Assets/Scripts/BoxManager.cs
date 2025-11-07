@@ -6,6 +6,7 @@ public class BoxManager : MonoBehaviour
 {
     [Header("Attributes")]
     public float hp;
+    private float initHp;
     public Material damagedMaterial;
     public GameObject[] debrisPrefab;
     public float repeatDtime;
@@ -26,6 +27,7 @@ public class BoxManager : MonoBehaviour
     public UnityEngine.AI.NavMeshObstacle navObstacle;
     void Start()
     {
+        initHp = hp;
         meshRenderer = GetComponent<MeshRenderer>();
         originalMaterial = meshRenderer.material;
         boxCollider = GetComponent<BoxCollider>();
@@ -58,6 +60,7 @@ public class BoxManager : MonoBehaviour
         transform.localScale = originalScale;
         boxCollider.size = originalSize;
         boxCollider.center = originalCenter;
+        meshRenderer.material = originalMaterial;
 
         float originalHeight = originalSize.y;
         float currentHeight = boxCollider.size.y;
@@ -69,12 +72,8 @@ public class BoxManager : MonoBehaviour
     {
         if (isScaled) return;
         hp -= damage;
-        if (hp > 0 && !isDamaged)
-        {
-            isDamaged = true;
-            meshRenderer.material = damagedMaterial;
-        }
-
+        if (hp > 0) meshRenderer.material = damagedMaterial;
+        
         if (hp <= 0)
         {
             BreakObstacle();
@@ -111,8 +110,7 @@ public class BoxManager : MonoBehaviour
         spawnedDeb.Clear();
         spawnedHpRec.Clear();
 
-        hp = 150;
-        isDamaged = false;
+        hp = initHp;
         isScaled = false;
 
         if(!boxCollider) boxCollider = GetComponent<BoxCollider>();

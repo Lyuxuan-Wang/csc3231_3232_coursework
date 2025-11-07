@@ -1,14 +1,20 @@
 using UnityEngine;
 
+public enum BulletOwner
+{
+    Player,
+    Enemy
+}
 public class BulletManager : MonoBehaviour
 {
     public float damage = 50f;
+    public BulletOwner owner;
     void OnTriggerEnter(Collider other)
     {
         PlayerManager player = PlayerManager.Instance;
+        EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
         if (other.CompareTag("weakPoint"))
         {
-            EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
             if (!player.isPowerUp3)
             {
                 Debug.Log("Hit weak point");
@@ -22,7 +28,6 @@ public class BulletManager : MonoBehaviour
         }
         else if (other.CompareTag("EnemyBody"))
         {
-            EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
             if (!player.isPowerUp3)
             {
                 enemy.TakeDamage(damage, "enemyBody");
@@ -48,7 +53,15 @@ public class BulletManager : MonoBehaviour
         }
         else if (other.CompareTag("Player"))
         {
-            player.TakeDamage(damage);
+            if(owner == BulletOwner.Enemy)
+            {
+                player.TakeDamage(damage);
+                Destroy(gameObject);
+            }
+            else
+            {
+                return;
+            }
             Destroy(gameObject);
         }
         else if (other.CompareTag("Box"))
@@ -58,12 +71,13 @@ public class BulletManager : MonoBehaviour
             {
                 box.TakeDamage(damage);
             }
-            else if(!box.isScaled)
+            else if (!box.isScaled)
             {
                 box.TakeDamage(damage * 2);
             }
             Destroy(gameObject);
-        }else if (!other.CompareTag("Player"))
+        }
+        else if (!other.CompareTag("Player"))
         {
             Destroy(gameObject);
         }
