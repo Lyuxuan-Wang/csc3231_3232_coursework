@@ -10,7 +10,7 @@ public class PlayerManager : MonoBehaviour
     public float Health;
     public float maxHealth = 300f;
     public int keyCollected;
-    public bool isPowerUp2 = false, isPowerUp3 = false;
+    public bool isPowerUp3 = false;
     private GameObject[] powerUps;
     private int indexForPowerUps=0;
     public HPcontroller _hp;
@@ -84,11 +84,11 @@ public class PlayerManager : MonoBehaviour
                 powerUps[indexForPowerUps] = other.gameObject;
                 indexForPowerUps++;
             }
-            if (other.gameObject.name == "PowerUp2" && !isPowerUp2)
+            if (other.gameObject.name == "PowerUp2")
             {
-                isPowerUp2 = true;
                 weaponManager.magazineSize += 10;
-                weaponManager.normalFireCd = 0.4f;
+                weaponManager.normalFireCd -= 0.1f;
+                if (weaponManager.normalFireCd <= 0.1f) weaponManager.normalFireCd = 0.1f;
                 StartCoroutine(ShowDialog(2f, "Weapon Upgrade!"));
                 other.gameObject.SetActive(false);
                 powerUps[indexForPowerUps] = other.gameObject;
@@ -177,7 +177,6 @@ public class PlayerManager : MonoBehaviour
 
     public void ResetPowerUps()
     {
-        isPowerUp2 = false;
         isPowerUp3 = false;
         maxHealth = 300;
         weaponManager.magazineSize = 10;

@@ -54,14 +54,18 @@ public class BulletManager : MonoBehaviour
         else if (other.CompareTag("Box"))
         {
             BoxManager box = other.GetComponent<BoxManager>();
-            if (!player.isPowerUp3)
+            if (!player.isPowerUp3 && !box.isScaled)
             {
                 box.TakeDamage(damage);
             }
-            else
+            else if(!box.isScaled)
             {
                 box.TakeDamage(damage * 2);
             }
+            Destroy(gameObject);
+        }else if (!other.CompareTag("Player"))
+        {
+            Destroy(gameObject);
         }
     }
 }

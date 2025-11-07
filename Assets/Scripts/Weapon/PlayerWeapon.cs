@@ -20,7 +20,6 @@ public class PlayerWeapon : WeaponManager
     protected override void Update()
     {
         base.Update();
-        //if (Time.timeScale == 0) return;
         // Special Shoot
         if (Input.GetKeyDown(KeyCode.Mouse1)
             && Time.time >= lastSpecFireTime + specFireCd

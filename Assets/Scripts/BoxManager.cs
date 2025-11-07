@@ -1,29 +1,73 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 public class BoxManager : MonoBehaviour
 {
+    [Header("Attributes")]
     public float hp;
     public Material damagedMaterial;
     public GameObject[] debrisPrefab;
     public float repeatDtime;
     public float explosionForce;
     public GameObject hpRecPrefab;
-    private MeshRenderer meshRenderer;
     private bool isDamaged = false;
-    public UnityEngine.AI.NavMeshObstacle navObstacle;
+    [Header("Scale")]
+    public bool isScaled = false;
+    private Vector3 originalScale;
+    private Vector3 originalSize;
+    private BoxCollider boxCollider;
+    private Vector3 originalCenter;
 
     private List<GameObject> spawnedDeb = new List<GameObject>();
     private List<GameObject> spawnedHpRec = new List<GameObject>();
+    private MeshRenderer meshRenderer;
     private Material originalMaterial;
+    public UnityEngine.AI.NavMeshObstacle navObstacle;
     void Start()
     {
         meshRenderer = GetComponent<MeshRenderer>();
         originalMaterial = meshRenderer.material;
-    }
+        boxCollider = GetComponent<BoxCollider>();
+        // Scale
+        originalScale = transform.localScale;
+        originalSize = boxCollider.size;
+        originalCenter = boxCollider.center;
 
+    }
+    public void ScaleUp(float scaleMultiplier)
+    {
+        if (isScaled) return;
+
+        Vector3 originalPos = transform.position;
+        transform.localScale = originalScale * scaleMultiplier;
+
+
+        float originalHeight = originalSize.y;
+        float scaledHeight = originalHeight * scaleMultiplier;
+        float heightOffset = (scaledHeight - originalHeight) / 2f;
+        transform.position = new Vector3(originalPos.x, originalPos.y + heightOffset, originalPos.z);
+        
+        isScaled = true;        
+    }
+    public void ScaleDown()
+    {
+        if (!isScaled) return;
+
+        Vector3 originalPos = transform.position;
+        transform.localScale = originalScale;
+        boxCollider.size = originalSize;
+        boxCollider.center = originalCenter;
+
+        float originalHeight = originalSize.y;
+        float currentHeight = boxCollider.size.y;
+        float heightOffset = (originalHeight - currentHeight) / 2f;
+        transform.position = new Vector3(originalPos.x, originalPos.y + heightOffset, originalPos.z);
+        isScaled = false;
+    }
     public void TakeDamage(float damage)
     {
+        if (isScaled) return;
         hp -= damage;
         if (hp > 0 && !isDamaged)
         {
@@ -34,15 +78,14 @@ public class BoxManager : MonoBehaviour
         if (hp <= 0)
         {
             BreakObstacle();
-            GetComponent<Collider>().enabled = false;
+            boxCollider.enabled = false;
         }
     }
 
     void BreakObstacle()
     {
-        MeshCollider meshCollider = GetComponent<MeshCollider>();
-        if (meshCollider != null) meshCollider.enabled = false;
         if (meshRenderer != null) meshRenderer.enabled = false;
+        if (navObstacle != null) navObstacle.enabled = false;
 
         for (int i = 0; i < repeatDtime; i++)
         {
@@ -56,37 +99,32 @@ public class BoxManager : MonoBehaviour
             }
         }
 
-        if (hpRecPrefab)
+        if (hpRecPrefab && Random.value < 0.5f)
         {
-            if(Random.value < 0.5f)
-            {
-                GameObject hpRec = Instantiate(hpRecPrefab, transform.position, Random.rotation);
-                spawnedHpRec.Add(hpRec);
-            }
+            spawnedHpRec.Add(Instantiate(hpRecPrefab, transform.position, Random.rotation));
         }
-        if (navObstacle != null) navObstacle.enabled = false;
     }
     public void ResetBox()
     {
-        foreach (GameObject debris in spawnedDeb)
-        {
-            if (debris != null) Destroy(debris);
-        }
+        spawnedDeb.ForEach(debris => Destroy(debris));
+        spawnedHpRec.ForEach(hpRec => Destroy(hpRec));
         spawnedDeb.Clear();
-
-        foreach (GameObject hpRec in spawnedHpRec)
-        {
-            if (hpRec != null) Destroy(hpRec);
-        }
         spawnedHpRec.Clear();
 
         hp = 150;
         isDamaged = false;
+        isScaled = false;
 
-        MeshCollider meshCollider = GetComponent<MeshCollider>();
-        if (meshCollider != null) meshCollider.enabled = true;
-        GetComponent<Collider>().enabled = true;
-        if (meshRenderer != null) meshRenderer.enabled = true;
+        if(!boxCollider) boxCollider = GetComponent<BoxCollider>();
+        boxCollider.enabled = true;
+        boxCollider.size = originalSize;
+        boxCollider.center = originalCenter;
+        if (meshRenderer != null)
+        {
+            meshRenderer.enabled = true;
+            meshRenderer.material = originalMaterial;
+        }
         if (navObstacle != null) navObstacle.enabled = true;
+        transform.localScale = originalScale;
     }
 }

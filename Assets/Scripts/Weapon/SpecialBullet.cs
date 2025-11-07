@@ -14,7 +14,7 @@ public class SpecialBullet : MonoBehaviour
         {
             hasTriggered = true;
             EnemyManager enemyManager = other.GetComponentInParent<EnemyManager>();
-            
+
             if (enemyManager)
             {
                 if (!enemyManager.isScaled)
@@ -28,10 +28,24 @@ public class SpecialBullet : MonoBehaviour
                     Debug.Log("Enemy scaled down");
                 }
             }
-        }else if(!other.CompareTag("Player"))
+        }
+        else if (other.CompareTag("Box") && !hasTriggered)
+        {
+            BoxManager boxManager = other.GetComponentInParent<BoxManager>();
+            if (!boxManager.isScaled)
+            {
+                boxManager.ScaleUp(scaleMultiplier);
+                Debug.Log("Box scaled up");
+            }
+            else
+            {
+                boxManager.ScaleDown();
+                Debug.Log("Box scaled down");
+            }
+        }
+        else if (!other.CompareTag("Player"))
         {
             Destroy(gameObject);
         }
-        // scale dwon
     }
 }
