@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine.SceneManagement;
 public class EventManager : MonoBehaviour
 {
     public GameObject player;
@@ -12,7 +13,6 @@ public class EventManager : MonoBehaviour
     private List<EnemyManager> enemyManagerList = new List<EnemyManager>();
     public TextMeshProUGUI Task, WinMenu;
     private Button winButton;
-    public NavMeshSurface navMeshSurface;
     void Start()
     {
         playerManager = FindObjectOfType<PlayerManager>();
@@ -20,14 +20,14 @@ public class EventManager : MonoBehaviour
         EnemyManager[] allEM = FindObjectsOfType<EnemyManager>();
         enemyManagerList.AddRange(allEM);
         winButton = WinMenu.gameObject.GetComponentInChildren<Button>();
-        StartNewGame();
+
+        InitGame();
 
         winButton.onClick.AddListener(() =>
             {
                 StartNewGame();
             });
     }
-
     void Update()
     {
         if (playerManager.keyCollected == 3)
@@ -35,16 +35,16 @@ public class EventManager : MonoBehaviour
             Win();
         }
     }
-
     public void UpdateKeyText(int keyCollected)
     {
         Task.text = $"Task:\n\n Key Collected {keyCollected}/3";
 
         if (keyCollected >= 3) Task.text = "Unlock the Main Gate";
+        if (keyCollected == 0) Task.text = "Task:\n\n Find a way out";
     }
     public void Win()
     {
-        Task.enabled = false;
+        Task.gameObject.SetActive(false);
         playerManager._hp.gameObject.SetActive(false);
         playerWeapon._SpecCd.enabled = false;
         playerWeapon.ammoDisplay.enabled = false;
@@ -56,29 +56,22 @@ public class EventManager : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
     }
-    public void StartNewGame()
+    private void InitGame()
     {
         Time.timeScale = 1;
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
-
-        CleanupAllBullets();
-
-        BoxManager[] allBoxes = FindObjectsOfType<BoxManager>();
-        foreach (BoxManager box in allBoxes) box.ResetBox();
-
-        ObstacleManager[] allObst = FindObjectsOfType<ObstacleManager>();
-        foreach (ObstacleManager obstacle in allObst) obstacle.ResetObstacle();
-
+        
         WinMenu.gameObject.SetActive(false);
+        Task.gameObject.SetActive(true);
 
         playerManager.keyCollected = 0;
-        playerManager.ResetPowerUps();
-        playerManager.ResetPlayer();
-        playerWeapon.ResetWeapon();
-        foreach (var enemyManager in enemyManagerList) enemyManager?.ResetEnemy();
+        UpdateKeyText(0);
     }
-    
+    public void StartNewGame()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
     public void CleanupAllBullets()
     {
         GameObject[] bullets = GameObject.FindGameObjectsWithTag("Bullet");

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2369716035752898121}
   - component: {fileID: 2464567290385970648}
   - component: {fileID: 4266214936272124328}
+  - component: {fileID: -3362049173870145764}
   m_Layer: 0
   m_Name: Key
   m_TagString: Key
@@ -111,3 +112,15 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &-3362049173870145764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57721530399480836}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cc69be4eac789447a4eb52281bd3c1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Key

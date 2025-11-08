@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine.SceneManagement;
 public class PlayerManager : MonoBehaviour
 {
     public static PlayerManager Instance { get; private set; }
@@ -36,6 +37,10 @@ public class PlayerManager : MonoBehaviour
     void Start()
     {
         initPos = transform.position;
+        Health = maxHealth;
+        UpdateHP();
+        keyCollected = 0;
+        isDead = false;
 
         EnemyManager[] allEM = FindObjectsOfType<EnemyManager>();
         enemyManagerList.AddRange(allEM);
@@ -45,19 +50,17 @@ public class PlayerManager : MonoBehaviour
 
         if (deadMenuButtons.Length >= 2)
         {
-            deadMenuButtons[0].onClick.AddListener(() => {
+            deadMenuButtons[0].onClick.AddListener(() =>
+            {
                 DeadMenu.gameObject.SetActive(false);
                 Time.timeScale = 1;
                 ResetPlayer();
-
             });
             deadMenuButtons[1].onClick.AddListener(() =>
             {
-                eventManager?.StartNewGame();
-                Time.timeScale = 1;
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             });
         }
-        ResetPlayer();
     }
     public void UpdateHP()
     {
@@ -148,7 +151,6 @@ public class PlayerManager : MonoBehaviour
     public void ResetPlayer()
     {
         Debug.Log("Reset Player");
-        playerController.ResetSpeed();
         StartCoroutine(ResetPlayerCor());
     }
     
@@ -157,6 +159,7 @@ public class PlayerManager : MonoBehaviour
         isResetting = true;
         eventManager.CleanupAllBullets();
         yield return new WaitForFixedUpdate();
+
         Health = maxHealth;
         UpdateHP();
         isDead = false;
@@ -171,7 +174,7 @@ public class PlayerManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
 
         playerController.ResetSpeed();
-        yield return new WaitForFixedUpdate();
+        yield return new WaitForEndOfFrame();
         isResetting = false;
     }
 

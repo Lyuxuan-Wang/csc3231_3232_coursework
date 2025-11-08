@@ -80,7 +80,7 @@ public class ObstacleManager : MonoBehaviour
         MeshCollider meshCollider = GetComponent<MeshCollider>();
         if (meshCollider != null) meshCollider.enabled = true;
         GetComponent<Collider>().enabled = true;
-        if (meshRenderer != null) meshRenderer.enabled = true;
+        if (meshRenderer != null) meshRenderer.enabled = true; meshRenderer.material = originalMaterial;
         if (navObstacle != null) navObstacle.enabled = true;
     }
 }
