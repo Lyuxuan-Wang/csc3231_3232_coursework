@@ -107,17 +107,16 @@ public class Attacking : IEnemyState
 
     public void UpdateState()
     {
-        if (enemy.player == null)
-        {
-            Debug.Log("11.No player found, switching to Guarding");
-            enemy.SwitchState(new Guarding());
-            return;
-        }
-
         if (enemy.isScaled)
         {
             Debug.Log("11.1 Enemy is scaled, exit Attacking");
             enemy.SwitchState(new Chasing());
+            return;
+        }
+        if (enemy.player == null)
+        {
+            Debug.Log("11.No player found, switching to Guarding");
+            enemy.SwitchState(new Guarding());
             return;
         }
 

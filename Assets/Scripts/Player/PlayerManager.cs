@@ -108,7 +108,7 @@ public class PlayerManager : MonoBehaviour
         }
         else if (other.CompareTag("hpCapsule"))
         {
-            StartCoroutine(ShowDialog(2f, "You got healed"));
+            StartCoroutine(ShowDialog(2f, "HP + 50"));
             Health = Mathf.Min(Health + 50, maxHealth);
             UpdateHP();
             Destroy(other.gameObject);

@@ -220,6 +220,7 @@ public class EnemyManager : MonoBehaviour
     public void ScaleUp(float scaleMultiplier)
     {
         if (isScaled) return;
+        if (currentState is Attacking) SwitchState(new Chasing());
         if (!agent && agent.enabled) agent.enabled = false;
         Vector3 originalPos = transform.position;
         transform.localScale = originalScale * scaleMultiplier;

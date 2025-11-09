@@ -26,7 +26,8 @@ public class PlayerController : MonoBehaviour
     {
         // ground check
         grounded = Physics.Raycast(transform.position, Vector3.down, playerHeight * 0.5f + 0.2f, whatIsGround);
-        if (isRespawnLock){
+        if (isRespawnLock)
+        {
             if (playerRb != null && playerRb.linearVelocity.magnitude > 0.1f)
             {
                 playerRb.linearVelocity = Vector3.zero;
@@ -35,6 +36,14 @@ public class PlayerController : MonoBehaviour
         }
         horizontalInput = Input.GetAxis("Horizontal");
         verticalInput = Input.GetAxis("Vertical");
+
+        bool wantToStop = (Mathf.Abs(horizontalInput) < 0.1f) && (Mathf.Abs(verticalInput) < 0.1f);
+        if(grounded && wantToStop)
+        {
+            playerRb.linearVelocity = new Vector3(0, playerRb.linearVelocity.y, 0);
+            return;
+        }
+
         moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
         playerRb.AddForce(moveDirection.normalized * moveSpeed * 300f, ForceMode.Force);
         SpeedControl();
