@@ -246,7 +246,7 @@ GameObject:
   - component: {fileID: 1818082429185276618}
   - component: {fileID: 888269720904654044}
   - component: {fileID: -5690929888359110294}
-  - component: {fileID: -6503986529493902709}
+  - component: {fileID: 7325329179329728848}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -279,7 +279,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6479455694013912148}
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!23 &4355645246547971924
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -341,9 +341,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   moveSpeed: 7
-  acceleration: 10
-  deceleration: 15
   orientation: {fileID: 9088550869933098269}
+  groundDrag: 0
+  playerHeight: 0
+  whatIsGround:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!64 &888269720904654044
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -365,7 +368,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 1
   m_CookingOptions: 30
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!114 &-5690929888359110294
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -378,7 +381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98311db6266904e4297c874de64f952f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
-  Health: 0
+  Health: 300
   maxHealth: 300
   keyCollected: 0
   isPowerUp3: 0
@@ -389,31 +392,33 @@ MonoBehaviour:
   initPos: {x: 44.612, y: 1.14, z: -52.43}
   weaponManager: {fileID: 6408524286101273726}
   DeadMenu: {fileID: 0}
---- !u!143 &-6503986529493902709
-CharacterController:
+--- !u!54 &7325329179329728848
+Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6479455694013912148}
-  m_Material: {fileID: 0}
+  serializedVersion: 5
+  m_Mass: 44
+  m_LinearDamping: 0.1
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Height: 2
-  m_Radius: 0.5000002
-  m_SlopeLimit: 45
-  m_StepOffset: 0.3
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0
-  m_Center: {x: 0, y: 0, z: 0}
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 112
+  m_CollisionDetection: 0
 --- !u!1 &6533046023380362241
 GameObject:
   m_ObjectHideFlags: 0
@@ -583,4 +588,4 @@ MonoBehaviour:
   sensY: 100
   orientation: {fileID: 9088550869933098269}
   currentDPI: 1000
-  rotationSmoothness: 5
+  maxRotationSpeed: 20
