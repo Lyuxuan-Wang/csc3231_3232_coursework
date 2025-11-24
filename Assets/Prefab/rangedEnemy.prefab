@@ -26,16 +26,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1196826332587196210}
-  m_LocalRotation: {x: -0.12764628, y: -0.69549006, z: 0.12764628, w: 0.69549006}
-  m_LocalPosition: {x: 0, y: 0, z: 20.4}
+  m_LocalRotation: {x: 0.1805191, y: 0.98357147, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 58.9}
   m_LocalScale: {x: 0.51, y: 0.51, z: 0.51}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 4833923140721215922}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 20.8}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 20.8}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -338.2, y: 103.4}
+  m_AnchoredPosition: {x: -338.2, y: 47.8}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &354552410002372809
@@ -75,8 +75,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4282006077
-  m_fontColor: {r: 0.23899364, g: 0.22922346, b: 0.22922346, a: 1}
+    rgba: 4294921984
+  m_fontColor: {r: 0, g: 0.3097546, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -421,7 +421,7 @@ MonoBehaviour:
   maxHealth: 300
   weakPointHealth: 100
   _hp: {fileID: 1744724794011128113}
-  detectionRange: 10
+  detectionRange: 15
   isAttacking: 0
   enemyRb: {fileID: 7436606526057512514}
   player: {fileID: 6479455694013912148, guid: 29bc406b23938ca40a097808af243d15, type: 3}

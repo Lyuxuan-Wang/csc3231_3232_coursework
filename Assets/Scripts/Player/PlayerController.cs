@@ -6,81 +6,82 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed;
-    private Rigidbody playerRb;
+    public float acceleration = 10f;
+    public float deceleration = 15f;
+    private CharacterController characterController;
     public Transform orientation;
     float horizontalInput;
     float verticalInput;
     Vector3 moveDirection;
+    Vector3 currentVelocity;
     bool isRespawnLock = false;
-    [Header("Ground Check")]
-    public float groundDrag;
-    public float playerHeight;
-    public LayerMask whatIsGround;
     bool grounded;
     void Start()
     {
-        playerRb = GetComponent<Rigidbody>();
-        playerRb.freezeRotation = true;
+        characterController = GetComponent<CharacterController>();
     }
-    void FixedUpdate()
+    void Update()
     {
         // ground check
-        grounded = Physics.Raycast(transform.position, Vector3.down, playerHeight * 0.5f + 0.2f, whatIsGround);
+        grounded = characterController.isGrounded;
         if (isRespawnLock)
         {
-            if (playerRb != null && playerRb.linearVelocity.magnitude > 0.1f)
-            {
-                playerRb.linearVelocity = Vector3.zero;
-            }
+            currentVelocity = Vector3.zero;
             return;
         }
+
+        GetInput();
+        HandleMovement();
+
+    }
+    void GetInput()
+    {
         horizontalInput = Input.GetAxis("Horizontal");
         verticalInput = Input.GetAxis("Vertical");
-
-        bool wantToStop = (Mathf.Abs(horizontalInput) < 0.1f) && (Mathf.Abs(verticalInput) < 0.1f);
-        if(grounded && wantToStop)
-        {
-            playerRb.linearVelocity = new Vector3(0, playerRb.linearVelocity.y, 0);
-            return;
-        }
-
-        moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
-        playerRb.AddForce(moveDirection.normalized * moveSpeed * 300f, ForceMode.Force);
-        SpeedControl();
-        // handle drag
-        if (grounded)
-            playerRb.linearDamping = groundDrag;
-        else
-            playerRb.linearDamping = 0;
     }
-
-    void SpeedControl()
+    void HandleMovement()
     {
-        Vector3 flatVel = new Vector3(playerRb.linearVelocity.x, 0f, playerRb.linearVelocity.z);
+        moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
+        moveDirection.y = 0f;
 
-        // limit velocity
-        if (flatVel.magnitude > moveSpeed)
+        if (moveDirection.magnitude > 1f) moveDirection.Normalize();
+
+        Vector3 targetVelocity = moveDirection * moveSpeed;
+
+        if(moveDirection.magnitude > 0.1f)
         {
-            Vector3 limitedVel = flatVel.normalized * moveSpeed;
-            playerRb.linearVelocity = new Vector3(limitedVel.x, playerRb.linearVelocity.y, limitedVel.z);
+            currentVelocity = Vector3.Lerp(currentVelocity, targetVelocity, acceleration * Time.deltaTime);
         }
+        else
+        {
+            currentVelocity = Vector3.Lerp(currentVelocity, Vector3.zero, deceleration * Time.deltaTime);
+        }
+
+        if(!grounded)
+        {
+            currentVelocity += Physics.gravity * Time.deltaTime;
+        }
+        else if( currentVelocity.y < 0f )
+        {
+            currentVelocity.y = -2f;
+        }
+
+        characterController.Move(currentVelocity * Time.deltaTime);
+
+        grounded = characterController.isGrounded;
+
+        if(grounded && currentVelocity.y<0) currentVelocity.y = -2f;
     }
 
     public void ResetSpeed()
     {
         isRespawnLock = true;
-        playerRb = GetComponent<Rigidbody>();
-        playerRb.linearVelocity = Vector3.zero;
-        playerRb.angularVelocity = Vector3.zero;
-        playerRb.Sleep();
-        playerRb.linearDamping = 100f;
+        currentVelocity = Vector3.zero;
         StartCoroutine(UnlockRespawnAfterFrame());
     }
     private IEnumerator UnlockRespawnAfterFrame()
     {
         yield return new WaitForFixedUpdate();
         isRespawnLock = false;
-        playerRb.WakeUp();
-        playerRb.linearDamping = groundDrag;
     }
 }
