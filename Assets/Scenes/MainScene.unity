@@ -4093,6 +4093,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 376740544}
     m_Modifications:
+    - target: {fileID: 1356146888954807116, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
+      propertyPath: m_Constraints
+      value: 122
+      objectReference: {fileID: 0}
     - target: {fileID: 1861585344667659931, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_Name
       value: SpecBox (2
@@ -10209,6 +10213,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 376740544}
     m_Modifications:
+    - target: {fileID: 1356146888954807116, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
+      propertyPath: m_Constraints
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1861585344667659931, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_Name
       value: SpecBox (1
@@ -10227,11 +10235,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5349746460058647545, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -49.28
+      value: -50.75
       objectReference: {fileID: 0}
     - target: {fileID: 5349746460058647545, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.17
+      value: 1.28
       objectReference: {fileID: 0}
     - target: {fileID: 5349746460058647545, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_LocalPosition.z
@@ -10272,6 +10280,10 @@ PrefabInstance:
     - target: {fileID: 7580371283689643060, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: hp
       value: 20000
+      objectReference: {fileID: 0}
+    - target: {fileID: 7580371283689643060, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
+      propertyPath: isScaled
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12835,6 +12847,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 376740544}
     m_Modifications:
+    - target: {fileID: 1356146888954807116, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
+      propertyPath: m_Constraints
+      value: 122
+      objectReference: {fileID: 0}
     - target: {fileID: 1861585344667659931, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_Name
       value: SpecBox
@@ -12853,11 +12869,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5349746460058647545, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -45.95
+      value: -45.85
       objectReference: {fileID: 0}
     - target: {fileID: 5349746460058647545, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.11
+      value: 0.619
       objectReference: {fileID: 0}
     - target: {fileID: 5349746460058647545, guid: 8c57f483793be0246a225cd4b4696f91, type: 3}
       propertyPath: m_LocalPosition.z
@@ -13670,6 +13686,10 @@ PrefabInstance:
     - target: {fileID: 6533046023380362241, guid: 29bc406b23938ca40a097808af243d15, type: 3}
       propertyPath: m_Layer
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7325329179329728848, guid: 29bc406b23938ca40a097808af243d15, type: 3}
+      propertyPath: m_Mass
+      value: 33
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

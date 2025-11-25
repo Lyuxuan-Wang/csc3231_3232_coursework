@@ -23,9 +23,12 @@ public class EnemyManager : MonoBehaviour
     public float attackRange = 5f;
     public float attackCd = 3f;
     private float lastATtime = 0f;
+    public float preferredAtkDistance = 5f;
+    public float minAtkDistance = 3f;
+    public float maxAtkDistance = 10f;
     [Header("Shooting Accuracy")]
     public float aimPredictionFactor = 0.6f;
-    public float maxAimAngle = 30f;
+    public float maxAimAngle;
     public bool advancedAiming = true;
     [Header("Weakness System")]
     bool isBroken = false;
@@ -113,6 +116,7 @@ public class EnemyManager : MonoBehaviour
     }
     public bool CanAttack()
     {
+        if(!(currentState is Attacking) && !(currentState is Chasing)) return false;
         float dis = Vector3.Distance(transform.position, player.transform.position);
         return Time.time >= lastATtime + attackCd && dis <= attackRange;
     }
@@ -129,6 +133,30 @@ public class EnemyManager : MonoBehaviour
             lastATtime = Time.time;
         }
     }
+    public void MaintainAtkDistance()
+    {
+        if (!player) return;
+        float distance = Vector3.Distance(transform.position, player.transform.position);
+
+        Vector3 dirToPlayer = (player.transform.position - transform.position).normalized;
+        Vector3 idealPos = player.transform.position - dirToPlayer * preferredAtkDistance;
+        if (distance < minAtkDistance)
+        {
+            // Move backward
+            Vector3 dirAwayFromPlayer = -dirToPlayer;
+            Vector3 targetPos = transform.position + dirAwayFromPlayer * (minAtkDistance - distance + 1f);
+            MoveTo(targetPos, 3f);
+        }
+        else if (distance > maxAtkDistance)
+        {
+            // Move closer
+            MoveTo(idealPos, 3f);
+        }
+        else
+        {
+            MoveTo(idealPos, 2f);
+        }
+    }
     public void MeleeAttack()
     {
         // Melee attack logic to be implemented
@@ -136,8 +164,9 @@ public class EnemyManager : MonoBehaviour
     public void RotateTowardsPl()
     {
         if (!player) return;
-        Vector3 dirToPl = (player.transform.position - transform.position).normalized;
-        dirToPl.y = 0;
+        Vector3 dirToPl = player.transform.position - transform.position;
+        dirToPl.y = 0f;
+
         if(dirToPl != Vector3.zero)
         {
             Quaternion targetRotation = Quaternion.LookRotation(dirToPl);

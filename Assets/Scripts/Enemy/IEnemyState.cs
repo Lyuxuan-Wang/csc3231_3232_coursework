@@ -67,11 +67,20 @@ public class Chasing : IEnemyState
             return;
         }
         float currentSpeed = enemy.isScaled ? scaledSpeed : chaseSpeed;
-        if(Vector3.Distance(enemy.player.transform.position, lastKnownPlayerPosition) > 0.5f)
+
+        if(enemy.PlayerInAtkRange() && !enemy.isScaled)
         {
-            enemy.MoveTo(enemy.player.transform.position, currentSpeed);
-            lastKnownPlayerPosition = enemy.player.transform.position;
+            enemy.MaintainAtkDistance();
         }
+        else
+        {
+            if(Vector3.Distance(enemy.player.transform.position, lastKnownPlayerPosition) > 0.5f)
+            {
+                lastKnownPlayerPosition = enemy.player.transform.position;
+                enemy.MoveTo(lastKnownPlayerPosition, currentSpeed);
+            }
+        }
+
         if (enemy.isHiding())
         {
             Debug.Log("7.Enemy low health, switching to Hiding");
@@ -128,6 +137,8 @@ public class Attacking : IEnemyState
             }
             return;
         }
+
+        enemy.MaintainAtkDistance();
 
         if (Time.time >= lastAttackTime + attackCooldown)
         {

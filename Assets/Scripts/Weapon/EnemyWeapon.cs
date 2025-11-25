@@ -5,7 +5,7 @@ public class EnemyWeapon : WeaponManager
     private EnemyManager _enemyManager;
     [Header("Aiming Settings")]
     public float aimPredictionFactor = 0.6f;
-    public float maxAimAngle = 30f;
+    public float maxAimAngle = 45f;
     public LayerMask obstacleLayers;
     public bool showAimDebug = false;
 
@@ -34,10 +34,15 @@ public class EnemyWeapon : WeaponManager
     private void AimAtPl(Vector3 playerPos)
     {
         transform.localRotation = initLocalRot;
-        Vector3 dirToPl = transform.parent.InverseTransformDirection(playerPos - transform.position);
+        Vector3 dirToPl = playerPos - transform.position;
 
-        Quaternion targetRotation = Quaternion.LookRotation(dirToPl);
-        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, targetRotation, 10f * Time.deltaTime);
+        Vector3 localDir = transform.parent.InverseTransformDirection(dirToPl);
+
+        float verticalAngle = Mathf.Atan2(localDir.y, localDir.z) * Mathf.Rad2Deg;
+
+        verticalAngle = Mathf.Clamp(verticalAngle, -45f, 45f);
+
+        transform.localRotation = initLocalRot * Quaternion.Euler(verticalAngle, 0f, 0f);
     }
     protected override bool CanShoot()
     {
@@ -47,11 +52,17 @@ public class EnemyWeapon : WeaponManager
     {
         if (!_enemyManager && !_enemyManager.player) return false;
         Vector3 playerPosition = _enemyManager.player.transform.position;
-        Vector3 directionToPlayer = (playerPosition - bulletSpawn.position).normalized;
-        float distanceToPlayer = Vector3.Distance(bulletSpawn.position, playerPosition);
+
+        Vector3 rayStart = bulletSpawn.position;
+        Vector3 rayEnd = playerPosition;
+        float heighDiff = Mathf.Abs(playerPosition.y - rayStart.y);
+        if(heighDiff > 2f) rayEnd = playerPosition + Vector3.up * 0.3f;
+
+        Vector3 directionToPlayer = (rayEnd - rayStart).normalized;
+        float distanceToPlayer = Vector3.Distance(rayStart, rayEnd);
 
         RaycastHit hit;
-        if (Physics.Raycast(bulletSpawn.position, directionToPlayer, out hit, distanceToPlayer, obstacleLayers))
+        if (Physics.Raycast(rayStart, directionToPlayer, out hit, distanceToPlayer, obstacleLayers))
         {
             if (hit.collider.gameObject != _enemyManager.player)
             {
@@ -73,14 +84,6 @@ public class EnemyWeapon : WeaponManager
         Vector3 predPlayerPos = GetPredPlayerPos();
         Vector3 shootDir = (predPlayerPos - bulletSpawn.position).normalized;
 
-        Vector3 currentForward = bulletSpawn.forward;
-        float angle = Vector3.Angle(currentForward, shootDir);
-
-        if (angle > maxAimAngle)
-        {
-            shootDir = Vector3.RotateTowards(currentForward, shootDir, maxAimAngle * Mathf.Deg2Rad, 0f);
-        }
-
         bulletsLeft--;
         GameObject bullet = Instantiate(bulletPrefabs, bulletSpawn.position, Quaternion.LookRotation(shootDir));
         bullet.GetComponent<Rigidbody>().AddForce(shootDir * bulletVelocity, ForceMode.Impulse);
@@ -98,6 +101,7 @@ public class EnemyWeapon : WeaponManager
     private Vector3 GetPredPlayerPos()
     {
         if (!_enemyManager.player || !_enemyManager) return bulletSpawn.position + bulletSpawn.forward * 10f;
+
         GameObject player = _enemyManager.player;
         Vector3 playerPos = player.transform.position;
 
@@ -117,4 +121,25 @@ public class EnemyWeapon : WeaponManager
         if (bulletsLeft >= magazineSize) return;
         base.Reload();
     }
+
+    private void OnDrawGizmos()
+{
+    if (!showAimDebug || !_enemyManager || !_enemyManager.player) return;
+    
+    Vector3 predPos = GetPredPlayerPos();
+    Gizmos.color = Color.yellow;
+    Gizmos.DrawLine(bulletSpawn.position, predPos);
+    Gizmos.DrawWireSphere(predPos, 0.3f);
+    
+    if (HasLineOfSight())
+    {
+        Gizmos.color = Color.green;
+        Gizmos.DrawLine(bulletSpawn.position, _enemyManager.player.transform.position);
+    }
+    else
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawLine(bulletSpawn.position, _enemyManager.player.transform.position);
+    }
+}
 }
