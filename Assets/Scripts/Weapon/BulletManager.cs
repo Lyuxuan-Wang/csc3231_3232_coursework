@@ -8,7 +8,21 @@ public enum BulletOwner
 public class BulletManager : MonoBehaviour
 {
     public float damage = 50f;
+    private Rigidbody rb;
     public BulletOwner owner;
+    [Header("Gravity Settings")]
+    public float gravityAcceleration = 9.81f;
+    private Vector3 gravityForce;
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        rb.useGravity = false;
+        gravityForce = Vector3.down * gravityAcceleration;
+    }
+    private void FixedUpdate()
+    {
+        rb.AddForce(gravityForce, ForceMode.Acceleration);
+    }
     void OnTriggerEnter(Collider other)
     {
         PlayerManager player = PlayerManager.Instance;

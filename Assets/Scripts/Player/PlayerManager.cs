@@ -58,7 +58,7 @@ public class PlayerManager : MonoBehaviour
             });
             deadMenuButtons[1].onClick.AddListener(() =>
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                SceneManager.LoadScene("MainScene");
             });
         }
     }

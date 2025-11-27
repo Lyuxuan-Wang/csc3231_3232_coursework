@@ -106,15 +106,21 @@ public class EnemyWeapon : WeaponManager
         Vector3 playerPos = player.transform.position;
 
         Rigidbody plRb = player.GetComponent<Rigidbody>();
-        Vector3 playerVel = Vector3.zero;
+        Vector3 playerVel = plRb ? plRb.linearVelocity : Vector3.zero;
 
-        if (plRb) playerVel = plRb.linearVelocity;
+        // Predict player position based on their movement
+        float horizontalDis = Vector3.Distance(
+            new Vector3(bulletSpawn.position.x, 0f, bulletSpawn.position.z),
+            new Vector3(playerPos.x, 0f, playerPos.z)
+        );
+        float timeToTarget = horizontalDis / bulletVelocity;
+        Vector3 predictedPos = playerPos + playerVel * timeToTarget * aimPredictionFactor;
 
-        float disToPlayer = Vector3.Distance(bulletSpawn.position, playerPos);
-        float timeToPlayer = disToPlayer / bulletVelocity;
+        // calculate bullet drop using SUVAT equation
+        float verticalDrop = 0.5f * 9.81f * Mathf.Pow(timeToTarget, 2);
 
-        Vector3 predPlPos = playerPos + playerVel * timeToPlayer * aimPredictionFactor;
-        return predPlPos;
+        Vector3 adjustedTargetPos = predictedPos + Vector3.up * verticalDrop;
+        return adjustedTargetPos;
     }
     public override void Reload()
     {
