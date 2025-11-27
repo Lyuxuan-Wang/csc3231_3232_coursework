@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.AI;
@@ -10,13 +11,15 @@ public class EnemyManager : MonoBehaviour
     private Vector3 initialGuardPos;
     public float health;
     public float maxHealth;
-    public float weakPointHealth;
-    [SerializeField] private HPcontroller _hp;
+    public float maxWPHealth;
+    public float currentWPtHealth;
     public float detectionRange;
     public bool isAttacking = false;
     public IEnemyState currentState;
     public Rigidbody enemyRb;
     public GameObject player;
+    [SerializeField] private Image _hp;
+    [SerializeField] private Image _wp;
     public UnityEngine.AI.NavMeshAgent agent;
     public UnityEngine.AI.NavMeshObstacle navObstacle;
     [Header("Attack Settings")]
@@ -52,9 +55,11 @@ public class EnemyManager : MonoBehaviour
             enemyRb.useGravity = true;
             enemyRb.maxAngularVelocity = 0f;
         }
-        health = maxHealth - weakPointHealth;
-        _hp.UpdateHP(maxHealth, weakPointHealth + health);
         weaponManager = GetComponentInChildren<WeaponManager>();
+        health = maxHealth;
+        currentWPtHealth = maxWPHealth;
+        UpdateWP(maxWPHealth, currentWPtHealth);
+        UpdateHP(maxHealth, health);
 
         // State
         SwitchState(new Guarding());
@@ -74,6 +79,9 @@ public class EnemyManager : MonoBehaviour
             enemyWeapon.aimPredictionFactor = aimPredictionFactor;
             enemyWeapon.maxAimAngle = maxAimAngle;
         }
+
+        // Register with EventManager
+        EventManager.instance.RegisterEnemy(this);
     }
     void Update()
     {
@@ -113,6 +121,19 @@ public class EnemyManager : MonoBehaviour
     {
         float distance = Vector3.Distance(transform.position, player.transform.position);
         return distance <= attackRange;
+    }
+    public void ReceiveSignal(Vector3 playerPos)
+    {
+        Debug.Log($"Enemy {name} received signal, current state: {currentState.GetType().Name}");
+        if (!(currentState is Chasing) && !(currentState is Attacking))
+        {
+            SwitchState(new Chasing());
+            if(currentState is Chasing chasingState)
+            {
+                chasingState.SetTargetPosition(playerPos);
+                Debug.Log($"Switched to Chasing state towards position: {playerPos}");
+            }
+        }
     }
     public bool CanAttack()
     {
@@ -177,8 +198,8 @@ public class EnemyManager : MonoBehaviour
     {
         if (hitPoint == "weakPoint" && !isBroken)
         {
-            weakPointHealth -= damage;
-            if (weakPointHealth <= 0f)
+            currentWPtHealth -= damage;
+            if (currentWPtHealth <= 0f)
             {
                 isBroken = true;
                 WeaknessBreak();
@@ -187,6 +208,7 @@ public class EnemyManager : MonoBehaviour
         else if (hitPoint == "enemyBody" && !isBroken)
         {
             health -= damage * 0.1f; // -90% damage
+            currentWPtHealth -= damage * 0.5f;
         }
         else
         {
@@ -198,7 +220,8 @@ public class EnemyManager : MonoBehaviour
             Die();
         }
         
-        _hp.UpdateHP(maxHealth, weakPointHealth + health);
+        UpdateHP(maxHealth, health);
+        UpdateWP(maxWPHealth, currentWPtHealth);
     }
     public void WeaknessBreak()
     {
@@ -206,6 +229,14 @@ public class EnemyManager : MonoBehaviour
         //play weak point break reaction animation
         brokenDisplay.enabled = true;
         StartCoroutine(ResumeAttackAfterDelay(1.5f));
+    }
+    public void UpdateHP(float maxHP, float currentHP)
+    {
+        _hp.fillAmount = currentHP / maxHP;
+    }
+    public void UpdateWP(float maxWPHealth, float currentWPHealth)
+    {
+        _wp.fillAmount = currentWPHealth / maxWPHealth;
     }
     IEnumerator ResumeAttackAfterDelay(float delay)
     {

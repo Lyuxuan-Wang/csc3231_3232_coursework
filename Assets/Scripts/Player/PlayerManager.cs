@@ -14,7 +14,7 @@ public class PlayerManager : MonoBehaviour
     public bool isPowerUp3 = false;
     private GameObject[] powerUps;
     private int indexForPowerUps=0;
-    public HPcontroller _hp;
+    public Image _hp;
     [SerializeField] private TextMeshProUGUI _hpNumber, dialog;
     [SerializeField] private PlayerController playerController; 
     private Coroutine dialogCor;
@@ -31,14 +31,14 @@ public class PlayerManager : MonoBehaviour
     {
         Instance = this;
         Health = maxHealth;
-        UpdateHP();
+        UpdateHP(Health, maxHealth);
         powerUps = new GameObject[20];
     }
     void Start()
     {
         initPos = transform.position;
         Health = maxHealth;
-        UpdateHP();
+        UpdateHP(Health, maxHealth);
         keyCollected = 0;
         isDead = false;
 
@@ -56,15 +56,11 @@ public class PlayerManager : MonoBehaviour
                 Time.timeScale = 1;
                 ResetPlayer();
             });
-            deadMenuButtons[1].onClick.AddListener(() =>
-            {
-                SceneManager.LoadScene("MainScene");
-            });
         }
     }
-    public void UpdateHP()
+    public void UpdateHP(float Health, float maxHealth)
     {
-        _hp.UpdateHP(maxHealth, Health);
+        _hp.fillAmount = Health / maxHealth;
         _hpNumber.text = Health + "/" + maxHealth;
     }
     void OnTriggerEnter(Collider other)
@@ -82,7 +78,7 @@ public class PlayerManager : MonoBehaviour
                 maxHealth += 200;
                 Health = Mathf.Min(Health + 200, maxHealth);
                 StartCoroutine(ShowDialog(2f, "Max HP Up!"));
-                UpdateHP();
+                UpdateHP(Health, maxHealth);
                 other.gameObject.SetActive(false);
                 powerUps[indexForPowerUps] = other.gameObject;
                 indexForPowerUps++;
@@ -110,7 +106,7 @@ public class PlayerManager : MonoBehaviour
         {
             StartCoroutine(ShowDialog(2f, "HP + 50"));
             Health = Mathf.Min(Health + 50, maxHealth);
-            UpdateHP();
+            UpdateHP(Health, maxHealth);
             Destroy(other.gameObject);
         }
     }
@@ -145,12 +141,14 @@ public class PlayerManager : MonoBehaviour
     public void TakeDamage(float damage)
     {
         Health -= damage;
-        UpdateHP();
+        UpdateHP(Health, maxHealth);
     }
 
     public void ResetPlayer()
     {
         Debug.Log("Reset Player");
+        Time.timeScale = 1;
+        isDead = false;
         StartCoroutine(ResetPlayerCor());
     }
     
@@ -158,15 +156,15 @@ public class PlayerManager : MonoBehaviour
     {
         isResetting = true;
         eventManager.CleanupAllBullets();
-        yield return new WaitForFixedUpdate();
 
         Health = maxHealth;
-        UpdateHP();
+        UpdateHP(Health, maxHealth);
         isDead = false;
+
+        // Enable HP UI
         _hp.enabled = true;
         _hpNumber.enabled = true;
         DeadMenu.gameObject.SetActive(false);
-        Time.timeScale = 1;
 
         transform.position = initPos;
 
@@ -174,8 +172,9 @@ public class PlayerManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
 
         playerController.ResetSpeed();
-        yield return new WaitForEndOfFrame();
+        yield return null; // wait a frame
         isResetting = false;
+        Debug.Log("Player Reset Completed");
     }
 
     public void ResetPowerUps()

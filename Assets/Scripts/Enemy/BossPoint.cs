@@ -37,7 +37,7 @@ public class BossPoint : MonoBehaviour
             {
                 case BossPointType.Poison:
                     playerManager.Health -= poisonDamagePerSecond * effectInterval;
-                    playerManager.UpdateHP();
+                    playerManager.UpdateHP(playerManager.Health, playerManager.maxHealth);
                     if (poisonEffect != null)
                     {
                         poisonEffect.Play();

@@ -2376,6 +2376,17 @@ Transform:
   - {fileID: 413122186}
   m_Father: {fileID: 983821494}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &293785282 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3088750689298056227, guid: 1a8b83fc19cea354abf094f26b9a30a8, type: 3}
+  m_PrefabInstance: {fileID: 532416846}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &313719380
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6310,6 +6321,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 144d66c19974e704fa5dde6f79e8e19d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventManager
+  SharedPlayerPosition: {x: 0, y: 0, z: 0}
   player: {fileID: 539667398}
   Task: {fileID: 560591138}
   WinMenu: {fileID: 1733535369}
@@ -9461,17 +9473,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5373969772577511164, guid: e6f7ca0e02a50b54ba247e99e2cdd433, type: 3}
   m_PrefabInstance: {fileID: 1348308006}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1351104727 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1744724794011128113, guid: e6f7ca0e02a50b54ba247e99e2cdd433, type: 3}
-  m_PrefabInstance: {fileID: 1348308006}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8d6d195de70218241ad7930f37e654ce, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HPcontroller
 --- !u!1 &1351974291
 GameObject:
   m_ObjectHideFlags: 0
@@ -13582,7 +13583,7 @@ PrefabInstance:
     - target: {fileID: -5690929888359110294, guid: 29bc406b23938ca40a097808af243d15, type: 3}
       propertyPath: _hp
       value: 
-      objectReference: {fileID: 1351104727}
+      objectReference: {fileID: 293785282}
     - target: {fileID: -5690929888359110294, guid: 29bc406b23938ca40a097808af243d15, type: 3}
       propertyPath: dialog
       value: 

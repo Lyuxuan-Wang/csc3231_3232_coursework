@@ -14,8 +14,7 @@ public class Guarding: IEnemyState
     private bool isReturningToGuard = false;
 
     public void Enter(EnemyManager enemy)
-    {  
-        Debug.Log("1.Entering Guarding State");
+    {
         this.enemy = enemy;
         isReturningToGuard = false;
     }
@@ -26,7 +25,6 @@ public class Guarding: IEnemyState
         Vector3 initialGuardPos = enemy.GetInitialGuardPos();
         if (Vector3.Distance(enemy.transform.position, initialGuardPos) > 0.3f && !enemy.agent.hasPath && !isReturningToGuard)
         {
-            //Debug.Log("2.Enemy returning to guard position");
             enemy.MoveTo(initialGuardPos, 3f);
             isReturningToGuard = true;
         }
@@ -35,12 +33,11 @@ public class Guarding: IEnemyState
 
         if (enemy.isHiding())
         {
-            Debug.Log("3.Enemy low health, switching to Hiding");
             enemy.SwitchState(new Hiding());
         }
         else if (enemy.PlayerInDtcRange() && !enemy.isHiding())
         {
-            Debug.Log("4.Player detected, switching to Chasing");
+            EventManager.instance.OnPlayerDetectedBy(enemy);
             enemy.SwitchState(new Chasing());
         }
     }
@@ -55,18 +52,22 @@ public class Chasing : IEnemyState
     private Vector3 lastKnownPlayerPosition;
     public void Enter(EnemyManager enemy)
     {
-        Debug.Log("5.Entering Chasing State");
         this.enemy = enemy;
+    }
+    public void SetTargetPosition(Vector3 position)
+    {
+        lastKnownPlayerPosition = position;
     }
     public void UpdateState()
     {
         if (enemy.player == null)
         {
-            Debug.Log("6.No player found, switching to Guarding");
             enemy.SwitchState(new Guarding());
             return;
         }
         float currentSpeed = enemy.isScaled ? scaledSpeed : chaseSpeed;
+
+        if (lastKnownPlayerPosition != null) enemy.MoveTo(lastKnownPlayerPosition, currentSpeed);
 
         if(enemy.PlayerInAtkRange() && !enemy.isScaled)
         {
@@ -83,17 +84,14 @@ public class Chasing : IEnemyState
 
         if (enemy.isHiding())
         {
-            Debug.Log("7.Enemy low health, switching to Hiding");
             enemy.SwitchState(new Hiding());
         }
         else if (enemy.PlayerInAtkRange() && !enemy.isScaled)
         {
-            Debug.Log("8.Player within attack range, switching to Attacking");
             enemy.SwitchState(new Attacking());
         }
         else if (!enemy.PlayerInDtcRange())
         {
-            Debug.Log("9.Player out of detection range, switching to Guarding");
             enemy.SwitchState(new Guarding());
         }
     }
@@ -108,7 +106,6 @@ public class Attacking : IEnemyState
     private Coroutine currentCoroutine;
     public void Enter(EnemyManager enemy)
     {
-        Debug.Log("10.Entering Attacking State");
         this.enemy = enemy;
         lastAttackTime = Time.time;
         enemy.isAttacking = true;
@@ -118,13 +115,11 @@ public class Attacking : IEnemyState
     {
         if (enemy.isScaled)
         {
-            Debug.Log("11.1 Enemy is scaled, exit Attacking");
             enemy.SwitchState(new Chasing());
             return;
         }
         if (enemy.player == null)
         {
-            Debug.Log("11.No player found, switching to Guarding");
             enemy.SwitchState(new Guarding());
             return;
         }
@@ -142,7 +137,6 @@ public class Attacking : IEnemyState
 
         if (Time.time >= lastAttackTime + attackCooldown)
         {
-            Debug.Log("12.Enemy Attacking Player");
             enemy.EAttacking();
             lastAttackTime = Time.time;
         }
@@ -150,18 +144,15 @@ public class Attacking : IEnemyState
 
         if (!enemy.PlayerInAtkRange() && enemy.PlayerInDtcRange())
         {
-            Debug.Log("13.Player out of attack range, switching to Chasing");
             enemy.SwitchState(new Chasing());
         }
 
         if (!enemy.PlayerInDtcRange())
         {
-            Debug.Log("13.Player out of detection range, switching to Guarding");
             enemy.SwitchState(new Guarding());
         }
         else if (enemy.isHiding())
         {
-            Debug.Log("14.Enemy low health, switching to Hiding");
             enemy.SwitchState(new Hiding());
         }
     }
@@ -169,7 +160,6 @@ public class Attacking : IEnemyState
     {
         float timeout = 5f;
         float timer = 0f;
-        Debug.Log("15.Starting attack wait coroutine");
         while (!enemy.isAttacking && timer < timeout)
         {
             timer += Time.deltaTime;
@@ -177,7 +167,6 @@ public class Attacking : IEnemyState
         }
         if(timer >= timeout)
         {
-            Debug.Log("16.Attack wait timeout reached, resuming attack");
             enemy.SwitchState(new Chasing());
         }
         currentCoroutine = null;
@@ -189,7 +178,6 @@ public class Attacking : IEnemyState
         enemy.agent.isStopped = false;
         if (currentCoroutine != null)
         {
-            Debug.Log("17.Stopping attack wait coroutine");
             enemy.StopCoroutine(currentCoroutine);
         }
     }
@@ -203,19 +191,16 @@ public class Hiding : IEnemyState
     private bool hasReachedObstacle = false;
     public void Enter(EnemyManager enemy)
     {
-        Debug.Log("18.Entering Hiding State");
         this.enemy = enemy;
         currentObstacle = enemy.FindNearestObstaclePoint();
         if (currentObstacle == null)
         {
             if (enemy.PlayerInDtcRange())
             {
-                Debug.Log("19.No obstacle found, switching to Chasing");
                 enemy.SwitchState(new Chasing());
             }
             else
             {
-                Debug.Log("20.No obstacle found, switching to Guarding");
                 enemy.SwitchState(new Guarding());
             }
             return;
@@ -250,7 +235,6 @@ public class Hiding : IEnemyState
                 enemy.enemyRb.angularVelocity = Vector3.zero;
 
                 enemy.navObstacle.enabled = true;
-                Debug.Log("21.Enemy reached obstacle and is now hiding");
             }
         }
         else
@@ -260,13 +244,11 @@ public class Hiding : IEnemyState
 
         if (!enemy.isHiding())
         {
-            Debug.Log("22.Enemy healed enough, switching to Guarding");
             enemy.SwitchState(new Guarding());
         }
     }
     public void Exit()
     {
-        Debug.Log("23.Exiting Hiding State");
 
         enemy.navObstacle.enabled = false;
         enemy.agent.enabled = true;

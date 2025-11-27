@@ -7,18 +7,30 @@ using TMPro;
 using UnityEngine.SceneManagement;
 public class EventManager : MonoBehaviour
 {
+    public static EventManager instance { get; private set;}
+    public Vector3 SharedPlayerPosition;
     public GameObject player;
     private PlayerManager playerManager;
     private PlayerWeapon playerWeapon;
     private List<EnemyManager> enemyManagerList = new List<EnemyManager>();
     public TextMeshProUGUI Task, WinMenu;
     private Button winButton;
+    void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
     void Start()
     {
         playerManager = FindObjectOfType<PlayerManager>();
         playerWeapon = player.GetComponentInChildren<PlayerWeapon>();
-        EnemyManager[] allEM = FindObjectsOfType<EnemyManager>();
-        enemyManagerList.AddRange(allEM);
         winButton = WinMenu.gameObject.GetComponentInChildren<Button>();
 
         InitGame();
@@ -35,11 +47,36 @@ public class EventManager : MonoBehaviour
             Win();
         }
     }
+    public void RegisterEnemy(EnemyManager enemy)
+    {
+        if (!enemyManagerList.Contains(enemy))
+        {
+            enemyManagerList.Add(enemy);
+            Debug.Log($"Registered enemy: {enemy.name}");
+        }
+    }
+    public void OnPlayerDetectedBy(EnemyManager enemy)
+    {
+        SharedPlayerPosition = enemy.player.transform.position;
+
+        List<EnemyManager> fellows = new List<EnemyManager>(enemyManagerList);
+        fellows.Remove(enemy);
+
+        fellows.Sort((a, b) =>
+            Vector3.Distance(a.transform.position, SharedPlayerPosition).CompareTo(
+            Vector3.Distance(b.transform.position, SharedPlayerPosition)));
+        
+        int count = Mathf.Min(2, fellows.Count);
+        for (int i = 0; i < count; i++)
+        {
+            fellows[i].ReceiveSignal(SharedPlayerPosition);
+        }
+    }
     public void UpdateKeyText(int keyCollected)
     {
         Task.text = $"Task:\n\n Key Collected {keyCollected}/3";
 
-        if (keyCollected >= 3) Task.text = "Unlock the Main Gate";
+        if (keyCollected >= 2) Task.text = "Task:\n\n Defeat the Boss";
         if (keyCollected == 0) Task.text = "Task:\n\n Find a way out";
     }
     public void Win()
@@ -70,7 +107,18 @@ public class EventManager : MonoBehaviour
     }
     public void StartNewGame()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        Time.timeScale = 1;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.LoadScene("MainScene");
+    }
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        playerManager = FindObjectOfType<PlayerManager>();
+        playerWeapon = playerManager.GetComponentInChildren<PlayerWeapon>();
+
+        InitGame();
     }
     public void CleanupAllBullets()
     {
