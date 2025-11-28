@@ -5,15 +5,14 @@ public class WallManager : MonoBehaviour
 {
     public Transform player;
     public float wallLength;
-    public Vector3 wallAxis = Vector3.forward;
+    public Vector3 wallAxis = Vector3.right;
     public int activeWallCount;
     private List<GameObject> activeWalls = new List<GameObject>();
     private float PlayerPosition;
 
     private void Start()
     {
-        PlayerPosition = Vector3.Dot(player.position, wallAxis);
-
+        PlayerPosition = player.position.x;
         int halfWallCount = activeWallCount / 2;
         for (int i = -halfWallCount; i < activeWallCount - halfWallCount; i++)
         {
@@ -25,7 +24,7 @@ public class WallManager : MonoBehaviour
     }
     private void Update()
     {
-        PlayerPosition = Vector3.Dot(player.position, wallAxis);
+        PlayerPosition = player.position.x;
 
         float wallHaftLength = wallLength / 2;
         if(NeedRepositionWalls(wallHaftLength)) RepositionWalls();
