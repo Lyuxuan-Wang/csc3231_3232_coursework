@@ -85,7 +85,6 @@ public class EventManager : MonoBehaviour
         playerManager._hp.gameObject.SetActive(false);
         playerWeapon._SpecCd.enabled = false;
         playerWeapon.ammoDisplay.enabled = false;
-        playerWeapon.reloadDisplay.enabled = false;
 
         WinMenu.gameObject.SetActive(true);
         Time.timeScale = 0;

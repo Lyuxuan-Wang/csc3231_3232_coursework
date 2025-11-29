@@ -38,6 +38,7 @@ public class Guarding: IEnemyState
         else if (enemy.PlayerInDtcRange() && !enemy.isHiding())
         {
             EventManager.instance.OnPlayerDetectedBy(enemy);
+            DialogueManager.Instance.ShowDialog(3f, "Enemy detected! Target their weakness to take them down faster!");
             enemy.SwitchState(new Chasing());
         }
     }
@@ -84,6 +85,7 @@ public class Chasing : IEnemyState
 
         if (enemy.isHiding())
         {
+            DialogueManager.Instance.ShowDialog(3f, "They're weakened! Finished them off quickly!");
             enemy.SwitchState(new Hiding());
         }
         else if (enemy.PlayerInAtkRange() && !enemy.isScaled)
@@ -153,6 +155,7 @@ public class Attacking : IEnemyState
         }
         else if (enemy.isHiding())
         {
+            DialogueManager.Instance.ShowDialog(3f, "They're trying to heal! Destroy obstacles to cut off their hiding spots!");
             enemy.SwitchState(new Hiding());
         }
     }

@@ -11,11 +11,9 @@ public class PlayerWeapon : WeaponManager
 
     [Header("UI")]
     public TextMeshProUGUI ammoDisplay;
-    public TextMeshProUGUI reloadDisplay;
     protected override void Awake()
     {
         base.Awake();
-        reloadDisplay.enabled = false;
     }
     protected override void Update()
     {
@@ -73,12 +71,11 @@ public class PlayerWeapon : WeaponManager
     public override void Reload()
     {
         base.Reload();
-        reloadDisplay.enabled = true;
+        DialogueManager.Instance.ShowDialog(2f, "Reloading...");
     }
     protected override void ReloadCompleted()
     {
         base.ReloadCompleted();
-        reloadDisplay.enabled = false;
         UpdateAmmoDisplay();
     }
     private void UpdateAmmoDisplay()
@@ -91,7 +88,6 @@ public class PlayerWeapon : WeaponManager
         lastSpecFireTime = 0f;
         ammoDisplay.enabled = true;
         _SpecCd.enabled = true;
-        reloadDisplay.enabled = false;
         UpdateAmmoDisplay();
         StopAllCoroutines();
         isReloading = false;

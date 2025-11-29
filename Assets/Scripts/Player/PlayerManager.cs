@@ -17,7 +17,6 @@ public class PlayerManager : MonoBehaviour
     public Image _hp;
     [SerializeField] private TextMeshProUGUI _hpNumber, dialog;
     [SerializeField] private PlayerController playerController; 
-    private Coroutine dialogCor;
     [Header("Respawn")]
     public Vector3 initPos;
     [SerializeField]private PlayerWeapon weaponManager;
@@ -68,6 +67,7 @@ public class PlayerManager : MonoBehaviour
         if (other.CompareTag("Key") && !isDead)
         {
             keyCollected += 1;
+            DialogueManager.Instance.ShowDialog(2f, "Key Collected!");
             other.gameObject.SetActive(false);
             eventManager?.UpdateKeyText(keyCollected);
         }
@@ -77,7 +77,7 @@ public class PlayerManager : MonoBehaviour
             {
                 maxHealth += 200;
                 Health = Mathf.Min(Health + 200, maxHealth);
-                StartCoroutine(ShowDialog(2f, "Max HP Up!"));
+                DialogueManager.Instance.ShowDialog(2f, "Max HP Up!");
                 UpdateHP(Health, maxHealth);
                 other.gameObject.SetActive(false);
                 powerUps[indexForPowerUps] = other.gameObject;
@@ -88,7 +88,7 @@ public class PlayerManager : MonoBehaviour
                 weaponManager.magazineSize += 10;
                 weaponManager.normalFireCd -= 0.1f;
                 if (weaponManager.normalFireCd <= 0.1f) weaponManager.normalFireCd = 0.1f;
-                StartCoroutine(ShowDialog(2f, "Weapon Upgrade!"));
+                DialogueManager.Instance.ShowDialog(2f, "Weapon Upgrade!");
                 other.gameObject.SetActive(false);
                 powerUps[indexForPowerUps] = other.gameObject;
                 indexForPowerUps++;
@@ -96,7 +96,7 @@ public class PlayerManager : MonoBehaviour
             if (other.gameObject.name == "PowerUp3" && !isPowerUp3)
             {
                 isPowerUp3 = true;
-                StartCoroutine(ShowDialog(2f, "Damage UP!"));
+                DialogueManager.Instance.ShowDialog(2f, "Damage UP!");
                 other.gameObject.SetActive(false);
                 powerUps[indexForPowerUps] = other.gameObject;
                 indexForPowerUps++;
@@ -104,21 +104,11 @@ public class PlayerManager : MonoBehaviour
         }
         else if (other.CompareTag("hpCapsule"))
         {
-            StartCoroutine(ShowDialog(2f, "HP + 50"));
+             DialogueManager.Instance.ShowDialog(2f, "HP + 50");
             Health = Mathf.Min(Health + 50, maxHealth);
             UpdateHP(Health, maxHealth);
             Destroy(other.gameObject);
         }
-    }
-
-    private IEnumerator ShowDialog(float duration, string text)
-    {
-        Debug.Log("enter Coroutine: " + text);
-        if (dialogCor != null) StopCoroutine(dialogCor);
-        dialog.text = text;
-        yield return new WaitForSecondsRealtime(duration);
-        dialog.text = " ";
-        dialogCor = null;
     }
     void Update()
     {
