@@ -1,9 +1,10 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.AI;
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
-    private List<EnemyManager> allEnemies = new List<EnemyManager>();
+    public List<EnemyManager> allEnemies = new List<EnemyManager>();
     public GameObject EnemyPrefab;
     private Vector3 SharedPlayerPosition;
     private float eventCheckInterval = 15f;
@@ -101,7 +102,7 @@ public class GameManager : MonoBehaviour
             Vector3 direction = new Vector3(Mathf.Cos(angel * Mathf.Deg2Rad), 0, Mathf.Sin(angel * Mathf.Deg2Rad));
             Vector3 candidatePos = center + direction * distance;
 
-            if(UnityEngine.AI.NavMesh.SamplePosition(candidatePos, out UnityEngine.AI.NavMeshHit hit, 2f, UnityEngine.AI.NavMesh.AllAreas))
+            if(NavMesh.SamplePosition(candidatePos, out NavMeshHit hit, 2f, NavMesh.AllAreas))
             {
                 if(!Physics.Linecast(center, hit.position, LayerMask.GetMask("Obstacle")))
                 {
