@@ -70,6 +70,7 @@ public class BulletManager : MonoBehaviour
             if(owner == BulletOwner.Enemy)
             {
                 player.TakeDamage(damage);
+                EnemyManager.Instance.AddReward(13f);
                 Destroy(gameObject);
             }
             else

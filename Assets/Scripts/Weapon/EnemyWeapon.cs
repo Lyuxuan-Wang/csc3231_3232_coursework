@@ -89,7 +89,6 @@ public class EnemyWeapon : WeaponManager
         bullet.GetComponent<Rigidbody>().AddForce(shootDir * bulletVelocity, ForceMode.Impulse);
         BulletManager bulletManager = bullet.GetComponent<BulletManager>();
         bulletManager.owner = BulletOwner.Enemy;
-
         StartCoroutine(DestroyBulletAfterTime(bullet, bulletPrefabLifetime));
 
         if (showAimDebug)

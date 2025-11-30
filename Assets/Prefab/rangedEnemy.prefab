@@ -425,7 +425,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &5373969772577511164
 Transform:
   m_ObjectHideFlags: 0
@@ -550,6 +550,9 @@ MonoBehaviour:
   advancedAiming: 1
   brokenDisplay: {fileID: 1855289257117784324}
   isScaled: 0
+  reward: 0
+  gamma: 0.9
+  learningRate: 0.1
 --- !u!195 &-3184312060701465564
 NavMeshAgent:
   m_ObjectHideFlags: 0

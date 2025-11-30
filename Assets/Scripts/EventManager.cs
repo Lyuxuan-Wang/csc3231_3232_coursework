@@ -7,25 +7,15 @@ using TMPro;
 using UnityEngine.SceneManagement;
 public class EventManager : MonoBehaviour
 {
-    public static EventManager instance { get; private set;}
-    public Vector3 SharedPlayerPosition;
+    public static EventManager Instance { get; private set;}
     public GameObject player;
     private PlayerManager playerManager;
     private PlayerWeapon playerWeapon;
-    private List<EnemyManager> enemyManagerList = new List<EnemyManager>();
     public TextMeshProUGUI Task, WinMenu;
     private Button winButton;
     void Awake()
     {
-        if (instance == null)
-        {
-            instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        Instance = this;
     }
     void Start()
     {
@@ -45,31 +35,6 @@ public class EventManager : MonoBehaviour
         if (playerManager.keyCollected == 3)
         {
             Win();
-        }
-    }
-    public void RegisterEnemy(EnemyManager enemy)
-    {
-        if (!enemyManagerList.Contains(enemy))
-        {
-            enemyManagerList.Add(enemy);
-            Debug.Log($"Registered enemy: {enemy.name}");
-        }
-    }
-    public void OnPlayerDetectedBy(EnemyManager enemy)
-    {
-        SharedPlayerPosition = enemy.player.transform.position;
-
-        List<EnemyManager> fellows = new List<EnemyManager>(enemyManagerList);
-        fellows.Remove(enemy);
-
-        fellows.Sort((a, b) =>
-            Vector3.Distance(a.transform.position, SharedPlayerPosition).CompareTo(
-            Vector3.Distance(b.transform.position, SharedPlayerPosition)));
-        
-        int count = Mathf.Min(2, fellows.Count);
-        for (int i = 0; i < count; i++)
-        {
-            fellows[i].ReceiveSignal(SharedPlayerPosition);
         }
     }
     public void UpdateKeyText(int keyCollected)

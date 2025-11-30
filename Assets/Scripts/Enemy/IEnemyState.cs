@@ -37,7 +37,7 @@ public class Guarding: IEnemyState
         }
         else if (enemy.PlayerInDtcRange() && !enemy.isHiding())
         {
-            EventManager.instance.OnPlayerDetectedBy(enemy);
+            GameManager.Instance.OnPlayerDetectedBy(enemy);
             DialogueManager.Instance.ShowDialog(3f, "Enemy detected! Target their weakness to take them down faster!");
             enemy.SwitchState(new Chasing());
         }
@@ -82,7 +82,7 @@ public class Chasing : IEnemyState
                 enemy.MoveTo(lastKnownPlayerPosition, currentSpeed);
             }
         }
-
+        if(Random.value < GameManager.Instance.reinforcementProb) GameManager.Instance.EventCheck('R', enemy);
         if (enemy.isHiding())
         {
             DialogueManager.Instance.ShowDialog(3f, "They're weakened! Finished them off quickly!");
@@ -90,7 +90,8 @@ public class Chasing : IEnemyState
         }
         else if (enemy.PlayerInAtkRange() && !enemy.isScaled)
         {
-            enemy.SwitchState(new Attacking());
+            float attackProb = GameManager.Instance.CalculateProb("Attacking", "Chasing");
+            if(Random.value < attackProb) enemy.SwitchState(new Attacking());
         }
         else if (!enemy.PlayerInDtcRange())
         {
@@ -125,7 +126,7 @@ public class Attacking : IEnemyState
             enemy.SwitchState(new Guarding());
             return;
         }
-
+        if(Random.value < GameManager.Instance.strengthenProb) GameManager.Instance.EventCheck('S', enemy);
         if (!enemy.isAttacking)
         {
             if (currentCoroutine == null)
@@ -143,7 +144,7 @@ public class Attacking : IEnemyState
             lastAttackTime = Time.time;
         }
         enemy.RotateTowardsPl();
-
+        
         if (!enemy.PlayerInAtkRange() && enemy.PlayerInDtcRange())
         {
             enemy.SwitchState(new Chasing());
@@ -243,6 +244,8 @@ public class Hiding : IEnemyState
         else
         {
             enemy.Heal(healthRate * Time.deltaTime);
+
+            if(Random.value < GameManager.Instance.reinforcementProb) GameManager.Instance.EventCheck('R', enemy);
         }
 
         if (!enemy.isHiding())

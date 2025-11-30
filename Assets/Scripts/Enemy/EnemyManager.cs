@@ -6,7 +6,9 @@ using UnityEngine.AI;
 using TMPro;
 public class EnemyManager : MonoBehaviour
 {
+    public static EnemyManager Instance { get; private set; }
     private WeaponManager weaponManager;
+    
     [Header("Enemy Status")]
     private Vector3 initialGuardPos;
     public float health;
@@ -22,6 +24,7 @@ public class EnemyManager : MonoBehaviour
     [SerializeField] private Image _wp;
     public UnityEngine.AI.NavMeshAgent agent;
     public UnityEngine.AI.NavMeshObstacle navObstacle;
+
     [Header("Attack Settings")]
     public float attackRange = 5f;
     public float attackCd = 3f;
@@ -29,21 +32,32 @@ public class EnemyManager : MonoBehaviour
     public float preferredAtkDistance = 5f;
     public float minAtkDistance = 3f;
     public float maxAtkDistance = 10f;
+
     [Header("Shooting Accuracy")]
     public float aimPredictionFactor = 0.6f;
     public float maxAimAngle;
     public bool advancedAiming = true;
+
     [Header("Weakness System")]
     bool isBroken = false;
     public TextMeshProUGUI brokenDisplay;
+
     [Header("Scale")]
     public bool isScaled = false;
     private Vector3 originalScale;
     private CapsuleCollider enemyCollider;
     private float originalColHeight;
     private float originalCenterY;
+
+    [Header("Reinforcement Learning")]
+    public float reward = 0f;
+    public float gamma  =0.9f;
+    public float learningRate = 0.1f;
+    public Dictionary<string, float> stateValues = new Dictionary<string, float>();
+
     void Awake()
     {
+        Instance = this;
         player = GameObject.FindWithTag("Player");
         agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
         navObstacle = GetComponent<UnityEngine.AI.NavMeshObstacle>();
@@ -80,8 +94,12 @@ public class EnemyManager : MonoBehaviour
             enemyWeapon.maxAimAngle = maxAimAngle;
         }
 
-        // Register with EventManager
-        EventManager.instance.RegisterEnemy(this);
+        // Register with GameManager
+        GameManager.Instance.RegisterEnemy(this);
+        stateValues.Add("Guarding", 0f);
+        stateValues.Add("Chasing", 0f);
+        stateValues.Add("Attacking", 0f);
+        stateValues.Add("Hiding", 0f);
     }
     void Update()
     {
@@ -89,6 +107,29 @@ public class EnemyManager : MonoBehaviour
         {
             currentState.UpdateState();
         }
+    }
+    public void AddReward(float value)
+    {
+        reward += value;
+        UpdateStateValue(currentState.GetType().Name);
+    }
+    private void UpdateStateValue(string state)
+    {
+        if (stateValues.ContainsKey(state))
+        {
+            float oldValue = stateValues[state];
+            stateValues[state] = oldValue + learningRate * (reward + gamma * GetMaxFutureValue() - oldValue);
+        }
+        reward = 0;
+    }
+    private float GetMaxFutureValue()
+    {
+        float max = float.MinValue;
+        foreach (var value in stateValues.Values)
+        {
+            if (value > max) max = value;
+        }
+        return max;
     }
     public Vector3 GetInitialGuardPos()
     {
@@ -147,11 +188,7 @@ public class EnemyManager : MonoBehaviour
         {
             weaponManager.Shoot();
             lastATtime = Time.time;
-        }
-        else
-        {
-            MeleeAttack();
-            lastATtime = Time.time;
+            AddReward(7f);
         }
     }
     public void MaintainAtkDistance()
@@ -178,10 +215,7 @@ public class EnemyManager : MonoBehaviour
             MoveTo(idealPos, 2f);
         }
     }
-    public void MeleeAttack()
-    {
-        // Melee attack logic to be implemented
-    }
+
     public void RotateTowardsPl()
     {
         if (!player) return;
@@ -204,11 +238,13 @@ public class EnemyManager : MonoBehaviour
                 isBroken = true;
                 WeaknessBreak();
             }
+            AddReward(-damage * 0.3f);
         }
         else if (hitPoint == "enemyBody" && !isBroken)
         {
             health -= damage * 0.1f; // -90% damage
             currentWPtHealth -= damage * 0.5f;
+            AddReward(-damage * 0.1f);
         }
         else
         {
