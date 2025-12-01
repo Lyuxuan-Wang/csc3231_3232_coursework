@@ -546,13 +546,14 @@ MonoBehaviour:
   minAtkDistance: 3
   maxAtkDistance: 10
   aimPredictionFactor: 0.6
-  maxAimAngle: 30
+  maxAimAngle: 45
   advancedAiming: 1
   brokenDisplay: {fileID: 1855289257117784324}
   isScaled: 0
   reward: 0
   gamma: 0.9
   learningRate: 0.1
+  minEnemyDis: 1
 --- !u!195 &-3184312060701465564
 NavMeshAgent:
   m_ObjectHideFlags: 0

@@ -17,13 +17,14 @@ public class EnemyManager : MonoBehaviour
     public float currentWPtHealth;
     public float detectionRange;
     public bool isAttacking = false;
+    public bool isDead = false;
     public IEnemyState currentState;
     public Rigidbody enemyRb;
     public GameObject player;
     [SerializeField] private Image _hp;
     [SerializeField] private Image _wp;
-    public UnityEngine.AI.NavMeshAgent agent;
-    public UnityEngine.AI.NavMeshObstacle navObstacle;
+    public NavMeshAgent agent;
+    public NavMeshObstacle navObstacle;
 
     [Header("Attack Settings")]
     public float attackRange = 5f;
@@ -49,18 +50,26 @@ public class EnemyManager : MonoBehaviour
     private float originalColHeight;
     private float originalCenterY;
 
+    [Header("Random Event")]
+    public bool isRf = false;
+    public bool isStrengthened = false;
+    public bool onceStrengthened = false;
+
     [Header("Reinforcement Learning")]
     public float reward = 0f;
     public float gamma  =0.9f;
     public float learningRate = 0.1f;
     public Dictionary<string, float> stateValues = new Dictionary<string, float>();
 
+    [Header("Spacing")]
+    public float minEnemyDis = 1f;
+
     void Awake()
     {
         Instance = this;
         player = GameObject.FindWithTag("Player");
-        agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
-        navObstacle = GetComponent<UnityEngine.AI.NavMeshObstacle>();
+        agent = GetComponent<NavMeshAgent>();
+        navObstacle = GetComponent<NavMeshObstacle>();
         navObstacle.enabled = false;
         enemyRb = GetComponent<Rigidbody>();
         if(enemyRb != null)
@@ -91,11 +100,14 @@ public class EnemyManager : MonoBehaviour
         if(enemyWeapon)
         {
             enemyWeapon.aimPredictionFactor = aimPredictionFactor;
-            enemyWeapon.maxAimAngle = maxAimAngle;
         }
 
+        isRf = false;
+        isStrengthened = false;
+        onceStrengthened = false;
+
         // Register with GameManager
-        GameManager.Instance.RegisterEnemy(this);
+        if(this.isRf == false) GameManager.Instance.RegisterEnemy(this);
         stateValues.Add("Guarding", 0f);
         stateValues.Add("Chasing", 0f);
         stateValues.Add("Attacking", 0f);
@@ -107,6 +119,7 @@ public class EnemyManager : MonoBehaviour
         {
             currentState.UpdateState();
         }
+        MaintainEnemySpacing();
     }
     public void AddReward(float value)
     {
@@ -130,6 +143,22 @@ public class EnemyManager : MonoBehaviour
             if (value > max) max = value;
         }
         return max;
+    }
+    
+    public void MaintainEnemySpacing()
+    {
+        List<EnemyManager> currentEnemies = new List<EnemyManager>(GameManager.Instance.allEnemies);
+        foreach (var other in currentEnemies)
+        {
+            if(other == null) continue;
+            float distance = Vector3.Distance(transform.position, other.transform.position);
+            if(other == this || other.currentState is Hiding || distance > minEnemyDis) continue;
+
+            Vector3 pushDir = (transform.position - other.transform.position).normalized;
+            Vector3 targetPosition = transform.position + pushDir * (minEnemyDis - distance);
+            if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
+            
+        }
     }
     public Vector3 GetInitialGuardPos()
     {
@@ -281,7 +310,9 @@ public class EnemyManager : MonoBehaviour
     }
     public bool isHiding()
     {
-        return !isScaled && health <= maxHealth * 0.5f;
+        ObstacleManager nearbyObstacle = FindNearestObstaclePoint();
+        if(nearbyObstacle != null) return !isScaled && health <= maxHealth * 0.5f;
+        else return false;
     }
     public ObstacleManager FindNearestObstaclePoint()
     {
@@ -308,6 +339,7 @@ public class EnemyManager : MonoBehaviour
     void Die()
     {
         this.gameObject.SetActive(false);
+        GameManager.Instance.allEnemies.Remove(this);
         if(brokenDisplay != null)
         {
             brokenDisplay.enabled = false;

@@ -5,7 +5,6 @@ public class EnemyWeapon : WeaponManager
     private EnemyManager _enemyManager;
     [Header("Aiming Settings")]
     public float aimPredictionFactor = 0.6f;
-    public float maxAimAngle = 45f;
     public LayerMask obstacleLayers;
     public bool showAimDebug = false;
 
@@ -117,8 +116,21 @@ public class EnemyWeapon : WeaponManager
 
         // calculate bullet drop using SUVAT equation
         float verticalDrop = 0.5f * 9.81f * Mathf.Pow(timeToTarget, 2);
-
         Vector3 adjustedTargetPos = predictedPos + Vector3.up * verticalDrop;
+
+        // Random offset to lower hit rate
+        float accuracy = 0.8f;
+        if(Random.value > accuracy)
+        {
+            float angleOffset = Random.Range(5f, 15f);
+            float randomAngle = Random.Range(5f, 30);
+
+            Vector3 dirToTarget = adjustedTargetPos - bulletSpawn.position;
+            Quaternion offsetRot = Quaternion.Euler(0f, randomAngle, 0f) * Quaternion.Euler(angleOffset, 0f, 0f);
+            Vector3 offsetDir = offsetRot * dirToTarget.normalized;
+
+            adjustedTargetPos = bulletSpawn.position + offsetDir * dirToTarget.magnitude;
+        }
         return adjustedTargetPos;
     }
     public override void Reload()

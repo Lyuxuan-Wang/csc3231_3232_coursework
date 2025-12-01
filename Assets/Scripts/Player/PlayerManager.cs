@@ -25,7 +25,7 @@ public class PlayerManager : MonoBehaviour
     private bool isDead;
     private bool isResetting;
     public TextMeshProUGUI DeadMenu;
-    private Button[] deadMenuButtons;
+    private Button deadMenuButtons;
     void Awake()
     {
         Instance = this;
@@ -45,11 +45,11 @@ public class PlayerManager : MonoBehaviour
         enemyManagerList.AddRange(allEM);
         eventManager = FindObjectOfType<EventManager>();
 
-        deadMenuButtons = DeadMenu.gameObject.GetComponentsInChildren<Button>(true);
+        deadMenuButtons = DeadMenu.gameObject.GetComponentInChildren<Button>(true);
 
-        if (deadMenuButtons.Length >= 2)
+        if (deadMenuButtons != null)
         {
-            deadMenuButtons[0].onClick.AddListener(() =>
+            deadMenuButtons.onClick.AddListener(() =>
             {
                 DeadMenu.gameObject.SetActive(false);
                 Time.timeScale = 1;

@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.AI;
 
 public class BoxManager : MonoBehaviour
 {
@@ -24,7 +25,7 @@ public class BoxManager : MonoBehaviour
     private List<GameObject> spawnedHpRec = new List<GameObject>();
     private MeshRenderer meshRenderer;
     private Material originalMaterial;
-    public UnityEngine.AI.NavMeshObstacle navObstacle;
+    public NavMeshObstacle navObstacle;
     void Start()
     {
         initHp = hp;
@@ -35,7 +36,7 @@ public class BoxManager : MonoBehaviour
         originalScale = transform.localScale;
         originalSize = boxCollider.size;
         originalCenter = boxCollider.center;
-
+        isDamaged = false;
     }
     public void ScaleUp(float scaleMultiplier)
     {
@@ -72,7 +73,8 @@ public class BoxManager : MonoBehaviour
     {
         if (isScaled) return;
         hp -= damage;
-        if (hp > 0) meshRenderer.material = damagedMaterial;
+        isDamaged = true;
+        if (hp > 0 && isDamaged) meshRenderer.material = damagedMaterial;
         
         if (hp <= 0)
         {
@@ -98,10 +100,20 @@ public class BoxManager : MonoBehaviour
             }
         }
 
-        if (hpRecPrefab && Random.value < 0.5f)
+        if (hpRecPrefab && Random.value < 0.4f)
         {
             spawnedHpRec.Add(Instantiate(hpRecPrefab, transform.position, Random.rotation));
         }
+        StartCoroutine(DestroyDebrisAfterDelay(3f));
+    }
+    IEnumerator DestroyDebrisAfterDelay(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        foreach (GameObject debris in spawnedDeb)
+        {
+            Destroy(debris);
+        }
+        spawnedDeb.Clear();
     }
     public void ResetBox()
     {

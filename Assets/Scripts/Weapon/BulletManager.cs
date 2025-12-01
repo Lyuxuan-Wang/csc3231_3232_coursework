@@ -15,27 +15,34 @@ public class BulletManager : MonoBehaviour
         EnemyManager enemy = other.GetComponentInParent<EnemyManager>();
         if (other.CompareTag("weakPoint"))
         {
-            if (!player.isPowerUp3)
+            if(enemy != null)
             {
-                Debug.Log("Hit weak point");
-                enemy.TakeDamage(damage, "weakPoint");
-            }
-            else
-            {
-                enemy.TakeDamage(damage * 2, "weakPoint");
+                if (!player.isPowerUp3)
+                {
+                    Debug.Log("Hit weak point");
+                    enemy.TakeDamage(damage, "weakPoint");
+                }
+                else
+                {
+                    enemy.TakeDamage(damage * 2, "weakPoint");
+                }
             }
             Destroy(gameObject);
         }
         else if (other.CompareTag("EnemyBody"))
         {
-            if (!player.isPowerUp3)
+            if(enemy != null)
             {
-                enemy.TakeDamage(damage, "enemyBody");
+                if (!player.isPowerUp3)
+                {
+                    enemy.TakeDamage(damage, "enemyBody");
+                }
+                else
+                {
+                    enemy.TakeDamage(damage * 2, "enemyBody");
+                }
             }
-            else
-            {
-                enemy.TakeDamage(damage * 2, "enemyBody");
-            }
+            
             Destroy(gameObject);
         }
         else if (other.CompareTag("Obstacle"))
@@ -56,6 +63,7 @@ public class BulletManager : MonoBehaviour
             if(owner == BulletOwner.Enemy)
             {
                 player.TakeDamage(damage);
+                if(enemy.isStrengthened) player.TakeDamage(damage);
                 EnemyManager.Instance.AddReward(13f);
                 Destroy(gameObject);
             }

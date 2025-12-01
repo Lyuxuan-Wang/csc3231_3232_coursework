@@ -159,7 +159,7 @@ MonoBehaviour:
   bulletPrefabs: {fileID: 7348500214962937411, guid: 8616de1e7f5fbaa4790024a423ba4285, type: 3}
   bulletSpawn: {fileID: 2000968211253601436}
   bulletVelocity: 50
-  bulletPrefabLifetime: 3
+  bulletPrefabLifetime: 0.25
   normalFireCd: 0.3
   reloadTime: 3
   magazineSize: 10
@@ -169,7 +169,6 @@ MonoBehaviour:
   specFireCd: 4.5
   _SpecCd: {fileID: 0}
   ammoDisplay: {fileID: 0}
-  reloadDisplay: {fileID: 0}
 --- !u!1 &5024442253660361998
 GameObject:
   m_ObjectHideFlags: 0
@@ -340,7 +339,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abd037b55821fd646a68d9d362363e53, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  moveSpeed: 7
+  moveSpeed: 4.95
   orientation: {fileID: 9088550869933098269}
   groundDrag: 0
   playerHeight: 0
@@ -381,8 +380,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98311db6266904e4297c874de64f952f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
-  Health: 300
-  maxHealth: 300
+  Health: 400
+  maxHealth: 400
   keyCollected: 0
   isPowerUp3: 0
   _hp: {fileID: 0}

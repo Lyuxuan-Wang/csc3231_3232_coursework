@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.AI;
 public class GameManager : MonoBehaviour
@@ -6,12 +7,13 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
     public List<EnemyManager> allEnemies = new List<EnemyManager>();
     public GameObject EnemyPrefab;
+    private List<GameObject> spawnedEnemy = new List<GameObject>();
     private Vector3 SharedPlayerPosition;
     private float eventCheckInterval = 15f;
     private float lastEventCheckTime;
     public float reinforcementProb = 0.1f;
     public float reinforcemenSpawnOffset = 2f;
-    public float strengthenProb = 0.3f;
+    public float strengthenProb = 0.2f;
     
     void Awake()
     {
@@ -45,11 +47,12 @@ public class GameManager : MonoBehaviour
     }
     public void EventCheck(char Event, EnemyManager targetEnemy)
     {
-        if(Time.time - lastEventCheckTime < eventCheckInterval)
+        /*if(Time.time - lastEventCheckTime < eventCheckInterval)
         {
             return;
         }
-        lastEventCheckTime = Time.time;
+        lastEventCheckTime = Time.time;*/
+        if(targetEnemy.isRf || targetEnemy.isStrengthened) return;
         if(Event is 'R') TriggerReinforcement(targetEnemy);
         if(Event is 'S') TriggerStrenthen(targetEnemy);
     }
@@ -64,24 +67,39 @@ public class GameManager : MonoBehaviour
             Vector3 spawnPos = FindValidPos(playerPos, 6f, 10f);
             if (spawnPos != Vector3.zero)
             {
-                Instantiate(EnemyPrefab, spawnPos, Random.rotation);
+                GameObject enemyObj = Instantiate(EnemyPrefab, spawnPos, Random.rotation);
+                EnemyManager RFenemy = enemyObj.GetComponent<EnemyManager>();
+                RFenemy.isRf = true;
+                spawnedEnemy.Add(enemyObj);
             }
         }
+        StartCoroutine(DestroyREAfterDelay(10f));
         targetEnemy.AddReward(5f);
+    }
+    IEnumerator DestroyREAfterDelay(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        foreach (GameObject enemy in spawnedEnemy)
+        {
+            Destroy(enemy);
+        }
+        spawnedEnemy.Clear();
     }
     public void TriggerStrenthen(EnemyManager targetEnemy)
     {
+        DialogueManager.Instance.ShowDialog(2f, "Enemy: I need more power!");
         if(allEnemies.Count == 0) return;
 
         float playerHP_Factor = PlayerManager.Instance.Health / PlayerManager.Instance.maxHealth;
         // player has lower hp, the enemies are more likely to be strengthened
         float adjustedProb = strengthenProb * (1 - playerHP_Factor); 
 
-        if (!targetEnemy.isScaled)
-        {
-            targetEnemy.ScaleUp(1.5f);
-            targetEnemy.AddReward(5f);
-        }
+        targetEnemy.ScaleUp(1.5f);
+        targetEnemy.isScaled = true;
+        targetEnemy.isStrengthened = true;
+        targetEnemy.onceStrengthened = true;
+        targetEnemy.AddReward(5f);
+        
     }
     public float CalculateProb(string targetState, string currentState)
     {

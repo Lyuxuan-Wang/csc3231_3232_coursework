@@ -51,6 +51,8 @@ public class Chasing : IEnemyState
     private float chaseSpeed = 5f;
     private float scaledSpeed = 2.5f;
     private Vector3 lastKnownPlayerPosition;
+    private float checkInterval = 10f;
+    private float lastCheckTime;
     public void Enter(EnemyManager enemy)
     {
         this.enemy = enemy;
@@ -82,7 +84,12 @@ public class Chasing : IEnemyState
                 enemy.MoveTo(lastKnownPlayerPosition, currentSpeed);
             }
         }
-        if(Random.value < GameManager.Instance.reinforcementProb) GameManager.Instance.EventCheck('R', enemy);
+        if(Time.time - lastCheckTime > checkInterval)
+        {
+            lastCheckTime = Time.time;
+            if(Random.value < GameManager.Instance.reinforcementProb) GameManager.Instance.EventCheck('R', enemy);
+        }
+        
         if (enemy.isHiding())
         {
             DialogueManager.Instance.ShowDialog(3f, "They're weakened! Finished them off quickly!");
@@ -107,6 +114,8 @@ public class Attacking : IEnemyState
     private float attackCooldown = 1.5f;
     private float lastAttackTime = 0f;
     private Coroutine currentCoroutine;
+    private float lastCheckTime;
+    private float checkInterval = 30f;
     public void Enter(EnemyManager enemy)
     {
         this.enemy = enemy;
@@ -126,7 +135,11 @@ public class Attacking : IEnemyState
             enemy.SwitchState(new Guarding());
             return;
         }
-        if(Random.value < GameManager.Instance.strengthenProb) GameManager.Instance.EventCheck('S', enemy);
+        if(Time.time - lastCheckTime > checkInterval)
+        {
+            lastCheckTime = Time.time;
+            if(Random.value < GameManager.Instance.strengthenProb) GameManager.Instance.EventCheck('S', enemy);
+        }
         if (!enemy.isAttacking)
         {
             if (currentCoroutine == null)
@@ -193,6 +206,8 @@ public class Hiding : IEnemyState
     private float healthRate = 5f;
     private ObstacleManager currentObstacle;
     private bool hasReachedObstacle = false;
+    private float lastCheckTime;
+    private float checkInterval = 30f;
     public void Enter(EnemyManager enemy)
     {
         this.enemy = enemy;
@@ -244,8 +259,12 @@ public class Hiding : IEnemyState
         else
         {
             enemy.Heal(healthRate * Time.deltaTime);
-
-            if(Random.value < GameManager.Instance.reinforcementProb) GameManager.Instance.EventCheck('R', enemy);
+            
+            if(Time.time - lastCheckTime > checkInterval)
+            {
+                lastCheckTime = Time.time;
+                if(Random.value < GameManager.Instance.reinforcementProb) GameManager.Instance.EventCheck('R', enemy);
+            }
         }
 
         if (!enemy.isHiding())
@@ -255,11 +274,13 @@ public class Hiding : IEnemyState
     }
     public void Exit()
     {
-
+        if(enemy.agent != null && enemy.agent.isOnNavMesh)
+        {
+            enemy.agent.enabled = true;
+            enemy.agent.isStopped = false;
+        }
         enemy.navObstacle.enabled = false;
-        enemy.agent.enabled = true;
-        enemy.agent.isStopped = false;
-
+        
         hasReachedObstacle = false;
     }
 }

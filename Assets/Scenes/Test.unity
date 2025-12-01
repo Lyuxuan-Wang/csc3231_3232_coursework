@@ -1367,6 +1367,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f315dcf334723440a80348bde849587, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  allEnemies: []
   EnemyPrefab: {fileID: 4169246007928584141, guid: e6f7ca0e02a50b54ba247e99e2cdd433, type: 3}
   reinforcementProb: 0.3
   reinforcemenSpawnOffset: 2

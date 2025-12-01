@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3297156084142897609}
   - component: {fileID: 7006878340825946443}
   - component: {fileID: 8582323346487729666}
-  - component: {fileID: 4206966433880278938}
+  - component: {fileID: 2671822069254138455}
   m_Layer: 0
   m_Name: hpCapsule
   m_TagString: hpCapsule
@@ -142,8 +142,8 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!65 &4206966433880278938
-BoxCollider:
+--- !u!136 &2671822069254138455
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -160,6 +160,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 2, z: 1}
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}

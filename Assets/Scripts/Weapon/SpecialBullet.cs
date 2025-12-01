@@ -17,31 +17,20 @@ public class SpecialBullet : MonoBehaviour
 
             if (enemyManager)
             {
-                if (!enemyManager.isScaled)
-                {
-                    enemyManager.ScaleUp(scaleMultiplier);
-                    Debug.Log("Enemy scaled up");
-                }
-                else
+                if (enemyManager.isScaled)
                 {
                     enemyManager.ScaleDown();
-                    Debug.Log("Enemy scaled down");
+                    enemyManager.isScaled = false;
+                    enemyManager.isStrengthened = false;
+                    DialogueManager.Instance.ShowDialog(3f, "Strengthened Enemy has been weakened!");
                 }
             }
         }
         else if (other.CompareTag("Box") && !hasTriggered)
         {
             BoxManager boxManager = other.GetComponentInParent<BoxManager>();
-            if (!boxManager.isScaled)
-            {
-                boxManager.ScaleUp(scaleMultiplier);
-                Debug.Log("Box scaled up");
-            }
-            else
-            {
-                boxManager.ScaleDown();
-                Debug.Log("Box scaled down");
-            }
+            if (!boxManager.isScaled) boxManager.ScaleUp(scaleMultiplier);
+            else boxManager.ScaleDown();
         }
         else if (!other.CompareTag("Player"))
         {

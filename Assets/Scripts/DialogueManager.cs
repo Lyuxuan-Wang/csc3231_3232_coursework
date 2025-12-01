@@ -20,7 +20,6 @@ public class DialogueManager : MonoBehaviour
     }
     public void ShowDialog(float duration, string dialogue)
     {
-        //if(Time.time - _lastDialogueTime < duration) return;
         _lastDialogueTime = Time.time;
         if(activeDiaCor != null) StopCoroutine(activeDiaCor);
 
