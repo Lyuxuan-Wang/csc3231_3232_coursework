@@ -147,6 +147,7 @@ public class EnemyManager : MonoBehaviour
     
     public void MaintainEnemySpacing()
     {
+        if(agent == null || !agent.enabled || !agent.isOnNavMesh) return;
         List<EnemyManager> currentEnemies = new List<EnemyManager>(GameManager.Instance.allEnemies);
         foreach (var other in currentEnemies)
         {
@@ -154,9 +155,12 @@ public class EnemyManager : MonoBehaviour
             float distance = Vector3.Distance(transform.position, other.transform.position);
             if(other == this || other.currentState is Hiding || distance > minEnemyDis) continue;
 
-            Vector3 pushDir = (transform.position - other.transform.position).normalized;
-            Vector3 targetPosition = transform.position + pushDir * (minEnemyDis - distance);
-            if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
+            if(distance < minEnemyDis && distance > 0)
+            {
+                Vector3 pushDir = (transform.position - other.transform.position).normalized;
+                Vector3 targetPosition = transform.position + pushDir * (minEnemyDis - distance);
+                if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
+            }
             
         }
     }

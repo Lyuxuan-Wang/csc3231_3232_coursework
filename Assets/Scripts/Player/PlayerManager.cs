@@ -26,6 +26,8 @@ public class PlayerManager : MonoBehaviour
     private bool isResetting;
     public TextMeshProUGUI DeadMenu;
     private Button deadMenuButtons;
+    public GameObject healingEffect;
+    public 
     void Awake()
     {
         Instance = this;
@@ -104,7 +106,12 @@ public class PlayerManager : MonoBehaviour
         }
         else if (other.CompareTag("hpCapsule"))
         {
-             DialogueManager.Instance.ShowDialog(2f, "HP + 50");
+            DialogueManager.Instance.ShowDialog(2f, "HP + 50");
+            GameObject healingEffectObj = Instantiate(healingEffect, other.transform.position, Quaternion.identity);
+            ParticleSystem ps = healingEffectObj.GetComponent<ParticleSystem>();
+            ps.Play();
+            Destroy(healingEffectObj, ps.main.duration);
+
             Health = Mathf.Min(Health + 50, maxHealth);
             UpdateHP(Health, maxHealth);
             Destroy(other.gameObject);

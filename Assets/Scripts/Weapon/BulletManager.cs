@@ -9,6 +9,11 @@ public class BulletManager : MonoBehaviour
 {
     public float damage = 50f;
     public BulletOwner owner;
+    private EnemyManager shooterEnemy;
+    public void SetShooterEnemy(EnemyManager enemy)
+    {
+        shooterEnemy = enemy;
+    }
     void OnTriggerEnter(Collider other)
     {
         PlayerManager player = PlayerManager.Instance;
@@ -48,13 +53,17 @@ public class BulletManager : MonoBehaviour
         else if (other.CompareTag("Obstacle"))
         {
             ObstacleManager obstacle = other.GetComponent<ObstacleManager>();
-            if (!player.isPowerUp3)
+            if (owner == BulletOwner.Player && player.isPowerUp3)
+            {
+                obstacle.TakeDamage(damage * 2);
+            }
+            else if (owner == BulletOwner.Enemy && shooterEnemy.isStrengthened)
             {
                 obstacle.TakeDamage(damage);
             }
             else
             {
-                obstacle.TakeDamage(damage * 2);
+                obstacle.TakeDamage(damage);
             }
             Destroy(gameObject);
         }
@@ -63,7 +72,7 @@ public class BulletManager : MonoBehaviour
             if(owner == BulletOwner.Enemy)
             {
                 player.TakeDamage(damage);
-                if(enemy.isStrengthened) player.TakeDamage(damage);
+                if(shooterEnemy.isStrengthened) player.TakeDamage(damage);
                 EnemyManager.Instance.AddReward(13f);
                 Destroy(gameObject);
             }
@@ -76,13 +85,13 @@ public class BulletManager : MonoBehaviour
         else if (other.CompareTag("Box"))
         {
             BoxManager box = other.GetComponent<BoxManager>();
-            if (!player.isPowerUp3 && !box.isScaled)
-            {
-                box.TakeDamage(damage);
-            }
-            else if (!box.isScaled)
+            if (player.isPowerUp3 || box.isScaled)
             {
                 box.TakeDamage(damage * 2);
+            }
+            else
+            {
+                box.TakeDamage(damage);
             }
             Destroy(gameObject);
         }

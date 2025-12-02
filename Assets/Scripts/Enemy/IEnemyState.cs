@@ -51,7 +51,7 @@ public class Chasing : IEnemyState
     private float chaseSpeed = 5f;
     private float scaledSpeed = 2.5f;
     private Vector3 lastKnownPlayerPosition;
-    private float checkInterval = 10f;
+    private float checkInterval = 70f;
     private float lastCheckTime;
     public void Enter(EnemyManager enemy)
     {
@@ -115,7 +115,7 @@ public class Attacking : IEnemyState
     private float lastAttackTime = 0f;
     private Coroutine currentCoroutine;
     private float lastCheckTime;
-    private float checkInterval = 30f;
+    private float checkInterval = 70f;
     public void Enter(EnemyManager enemy)
     {
         this.enemy = enemy;
@@ -207,7 +207,7 @@ public class Hiding : IEnemyState
     private ObstacleManager currentObstacle;
     private bool hasReachedObstacle = false;
     private float lastCheckTime;
-    private float checkInterval = 30f;
+    private float checkInterval = 70f;
     public void Enter(EnemyManager enemy)
     {
         this.enemy = enemy;

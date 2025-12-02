@@ -9,7 +9,6 @@ public class GameManager : MonoBehaviour
     public GameObject EnemyPrefab;
     private List<GameObject> spawnedEnemy = new List<GameObject>();
     private Vector3 SharedPlayerPosition;
-    private float eventCheckInterval = 15f;
     private float lastEventCheckTime;
     public float reinforcementProb = 0.1f;
     public float reinforcemenSpawnOffset = 2f;
@@ -30,14 +29,18 @@ public class GameManager : MonoBehaviour
     }
     public void OnPlayerDetectedBy(EnemyManager enemy)
     {
-        SharedPlayerPosition = enemy.player.transform.position;
+        allEnemies.RemoveAll(enemy => enemy == null);
 
+        SharedPlayerPosition = enemy.player.transform.position;
         List<EnemyManager> fellows = new List<EnemyManager>(allEnemies);
         fellows.Remove(enemy);
 
-        fellows.Sort((a, b) =>
-            Vector3.Distance(a.transform.position, SharedPlayerPosition).CompareTo(
-            Vector3.Distance(b.transform.position, SharedPlayerPosition)));
+        fellows.Sort((a, b) =>{
+            if (a == null) return 1;
+            if (b == null) return -1;
+            return Vector3.Distance(a.transform.position, SharedPlayerPosition).CompareTo(
+            Vector3.Distance(b.transform.position, SharedPlayerPosition));
+        });
         
         int count = Mathf.Min(2, fellows.Count);
         for (int i = 0; i < count; i++)
@@ -47,11 +50,6 @@ public class GameManager : MonoBehaviour
     }
     public void EventCheck(char Event, EnemyManager targetEnemy)
     {
-        /*if(Time.time - lastEventCheckTime < eventCheckInterval)
-        {
-            return;
-        }
-        lastEventCheckTime = Time.time;*/
         if(targetEnemy.isRf || targetEnemy.isStrengthened) return;
         if(Event is 'R') TriggerReinforcement(targetEnemy);
         if(Event is 'S') TriggerStrenthen(targetEnemy);
@@ -62,17 +60,15 @@ public class GameManager : MonoBehaviour
 
         Vector3 playerPos = PlayerManager.Instance.transform.position;
 
-        for(int i=0; i< Random.Range(1,3); i++)
+        Vector3 spawnPos = FindValidPos(playerPos, 6f, 10f);
+        if (spawnPos != Vector3.zero)
         {
-            Vector3 spawnPos = FindValidPos(playerPos, 6f, 10f);
-            if (spawnPos != Vector3.zero)
-            {
-                GameObject enemyObj = Instantiate(EnemyPrefab, spawnPos, Random.rotation);
-                EnemyManager RFenemy = enemyObj.GetComponent<EnemyManager>();
-                RFenemy.isRf = true;
-                spawnedEnemy.Add(enemyObj);
-            }
+            GameObject enemyObj = Instantiate(EnemyPrefab, spawnPos, Random.rotation);
+            EnemyManager RFenemy = enemyObj.GetComponent<EnemyManager>();
+            RFenemy.isRf = true;
+            spawnedEnemy.Add(enemyObj);
         }
+        
         StartCoroutine(DestroyREAfterDelay(10f));
         targetEnemy.AddReward(5f);
     }
