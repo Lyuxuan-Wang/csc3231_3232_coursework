@@ -57,7 +57,7 @@ public class BulletManager : MonoBehaviour
             {
                 obstacle.TakeDamage(damage * 2);
             }
-            else if (owner == BulletOwner.Enemy && shooterEnemy.isStrengthened)
+            else if (owner == BulletOwner.Enemy && shooterEnemy.isScaled)
             {
                 obstacle.TakeDamage(damage);
             }
@@ -72,8 +72,8 @@ public class BulletManager : MonoBehaviour
             if(owner == BulletOwner.Enemy)
             {
                 player.TakeDamage(damage);
-                if(shooterEnemy.isStrengthened) player.TakeDamage(damage);
-                EnemyManager.Instance.AddReward(13f);
+                if(shooterEnemy.isScaled) player.TakeDamage(damage);
+                shooterEnemy.AddReward(13f);
                 Destroy(gameObject);
             }
             else

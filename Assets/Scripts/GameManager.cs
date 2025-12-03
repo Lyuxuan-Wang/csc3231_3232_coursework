@@ -50,13 +50,13 @@ public class GameManager : MonoBehaviour
     }
     public void EventCheck(char Event, EnemyManager targetEnemy)
     {
-        if(targetEnemy.isRf || targetEnemy.isStrengthened) return;
+        if(targetEnemy.isRf || targetEnemy.isScaled || targetEnemy.onceStrengthened) return;
         if(Event is 'R') TriggerReinforcement(targetEnemy);
         if(Event is 'S') TriggerStrenthen(targetEnemy);
     }
     public void TriggerReinforcement(EnemyManager targetEnemy)
     {
-        DialogueManager.Instance.ShowDialog(2f, "Enemy: Call for Reinforcement!");
+        DialogueManager.Instance.ShowDialog(2f, "Enemy: Request for Reinforcement!");
 
         Vector3 playerPos = PlayerManager.Instance.transform.position;
 
@@ -92,15 +92,16 @@ public class GameManager : MonoBehaviour
 
         targetEnemy.ScaleUp(1.5f);
         targetEnemy.isScaled = true;
-        targetEnemy.isStrengthened = true;
         targetEnemy.onceStrengthened = true;
         targetEnemy.AddReward(5f);
         
     }
-    public float CalculateProb(string targetState, string currentState)
+    public float CalculateProb(string targetState, string currentState, EnemyManager enemy)
     {
-        float currentValue = EnemyManager.Instance.stateValues[currentState];
-        float targetValue = EnemyManager.Instance.stateValues[targetState];
+        if(!enemy.stateValues.ContainsKey(currentState)) enemy.stateValues[currentState] = 0f;
+        if(!enemy.stateValues.ContainsKey(targetState)) enemy.stateValues[targetState] = 0f;
+        float currentValue = enemy.stateValues[currentState];
+        float targetValue = enemy.stateValues[targetState];
         float baseProb = 0.5f;
 
         float valueDiff = (targetValue - currentValue) * 0.1f;

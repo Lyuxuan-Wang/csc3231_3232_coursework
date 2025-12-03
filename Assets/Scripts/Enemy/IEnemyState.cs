@@ -72,7 +72,7 @@ public class Chasing : IEnemyState
 
         if (lastKnownPlayerPosition != null) enemy.MoveTo(lastKnownPlayerPosition, currentSpeed);
 
-        if(enemy.PlayerInAtkRange() && !enemy.isScaled)
+        if(enemy.PlayerInAtkRange())
         {
             enemy.MaintainAtkDistance();
         }
@@ -95,9 +95,9 @@ public class Chasing : IEnemyState
             DialogueManager.Instance.ShowDialog(3f, "They're weakened! Finished them off quickly!");
             enemy.SwitchState(new Hiding());
         }
-        else if (enemy.PlayerInAtkRange() && !enemy.isScaled)
+        else if (enemy.PlayerInAtkRange())
         {
-            float attackProb = GameManager.Instance.CalculateProb("Attacking", "Chasing");
+            float attackProb = GameManager.Instance.CalculateProb("Attacking", "Chasing", enemy);
             if(Random.value < attackProb) enemy.SwitchState(new Attacking());
         }
         else if (!enemy.PlayerInDtcRange())
@@ -125,11 +125,6 @@ public class Attacking : IEnemyState
 
     public void UpdateState()
     {
-        if (enemy.isScaled)
-        {
-            enemy.SwitchState(new Chasing());
-            return;
-        }
         if (enemy.player == null)
         {
             enemy.SwitchState(new Guarding());

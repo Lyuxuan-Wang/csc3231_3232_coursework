@@ -21,7 +21,6 @@ public class SpecialBullet : MonoBehaviour
                 {
                     enemyManager.ScaleDown();
                     enemyManager.isScaled = false;
-                    enemyManager.isStrengthened = false;
                     DialogueManager.Instance.ShowDialog(3f, "Strengthened Enemy has been weakened!");
                 }
             }

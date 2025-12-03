@@ -6,7 +6,6 @@ using UnityEngine.AI;
 using TMPro;
 public class EnemyManager : MonoBehaviour
 {
-    public static EnemyManager Instance { get; private set; }
     private WeaponManager weaponManager;
     
     [Header("Enemy Status")]
@@ -52,21 +51,20 @@ public class EnemyManager : MonoBehaviour
 
     [Header("Random Event")]
     public bool isRf = false;
-    public bool isStrengthened = false;
     public bool onceStrengthened = false;
 
     [Header("Reinforcement Learning")]
     public float reward = 0f;
     public float gamma  =0.9f;
     public float learningRate = 0.1f;
-    public Dictionary<string, float> stateValues = new Dictionary<string, float>();
+    public float explorationRate = 0.1f;
+    public Dictionary<string, float> stateValues = new();
 
     [Header("Spacing")]
-    public float minEnemyDis = 1f;
+    public float minEnemyDis = 2f;
 
     void Awake()
     {
-        Instance = this;
         player = GameObject.FindWithTag("Player");
         agent = GetComponent<NavMeshAgent>();
         navObstacle = GetComponent<NavMeshObstacle>();
@@ -103,7 +101,7 @@ public class EnemyManager : MonoBehaviour
         }
 
         isRf = false;
-        isStrengthened = false;
+        isScaled = false;
         onceStrengthened = false;
 
         // Register with GameManager
@@ -124,27 +122,31 @@ public class EnemyManager : MonoBehaviour
     public void AddReward(float value)
     {
         reward += value;
-        UpdateStateValue(currentState.GetType().Name);
     }
-    private void UpdateStateValue(string state)
+    public void SwitchState(IEnemyState newState)
     {
-        if (stateValues.ContainsKey(state))
+        if (currentState != null) 
         {
-            float oldValue = stateValues[state];
-            stateValues[state] = oldValue + learningRate * (reward + gamma * GetMaxFutureValue() - oldValue);
+            UpdateStateValue(
+                currentState.GetType().Name,
+                reward,
+                newState.GetType().Name
+            );
+            currentState.Exit();
         }
+        currentState = newState;
+        currentState.Enter(this);
         reward = 0;
     }
-    private float GetMaxFutureValue()
+    private void UpdateStateValue(string oldstate, float reward, string newState)
     {
-        float max = float.MinValue;
-        foreach (var value in stateValues.Values)
-        {
-            if (value > max) max = value;
-        }
-        return max;
+        if(!stateValues.ContainsKey(oldstate)) stateValues[oldstate] = 0;
+        if(!stateValues.ContainsKey(newState)) stateValues[newState] = 0;
+        
+        float oldValue = stateValues[oldstate];
+        float nextValue = stateValues[newState];
+        stateValues[oldstate] = oldValue + learningRate * (reward + gamma * nextValue - oldValue);
     }
-    
     public void MaintainEnemySpacing()
     {
         if(agent == null || !agent.enabled || !agent.isOnNavMesh) return;
@@ -167,12 +169,6 @@ public class EnemyManager : MonoBehaviour
     public Vector3 GetInitialGuardPos()
     {
         return initialGuardPos;
-    }
-    public void SwitchState(IEnemyState newState)
-    {
-        if (currentState != null) currentState.Exit();
-        currentState = newState;
-        currentState.Enter(this);
     }
     public void MoveTo(Vector3 target, float speed)
     {

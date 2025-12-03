@@ -41,7 +41,6 @@ public class EventManager : MonoBehaviour
     {
         Task.text = $"Task:\n\n Key Collected {keyCollected}/3";
 
-        if (keyCollected >= 2) Task.text = "Task:\n\n Defeat the Boss";
         if (keyCollected == 0) Task.text = "Task:\n\n Find a way out";
     }
     public void Win()
