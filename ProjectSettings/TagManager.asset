@@ -14,6 +14,7 @@ TagManager:
   - hpCapsule
   - Bullet
   - SpecialBullet
+  - GlobalLight
   layers:
   - Default
   - TransparentFX

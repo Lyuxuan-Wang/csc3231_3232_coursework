@@ -33,7 +33,7 @@ public class TimeManager : MonoBehaviour
     [SerializeField] private Gradient DayToSunset;
     [SerializeField] private Gradient SunsetToNight;
 
-    [SerializeField] private Light globalLight;
+    private Light globalLight;
     [SerializeField] private Material skyboxMaterial;
     private int minutes;
     public int Minutes { get{ return minutes; } set{ minutes = value; OnMinuteChanged(value); }}
@@ -49,6 +49,7 @@ public class TimeManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            InitializePersistentObjects();
         }
         else
         {
@@ -57,6 +58,7 @@ public class TimeManager : MonoBehaviour
     }
     private void Start()
     {
+        InitializePersistentObjects();
         skyboxMaterial = Instantiate(skyboxMaterial);
         RenderSettings.skybox = skyboxMaterial;
     }
@@ -73,6 +75,11 @@ public class TimeManager : MonoBehaviour
         {
             plantOb.CheckPlant(Time.deltaTime);
         }
+    }
+    private void InitializePersistentObjects()
+    {
+        globalLight = GameObject.FindGameObjectWithTag("GlobalLight")?.GetComponent<Light>();
+        DontDestroyOnLoad(globalLight.gameObject);
     }
     private void OnMinuteChanged(int value)
     {

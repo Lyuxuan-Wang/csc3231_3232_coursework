@@ -114,7 +114,8 @@ public class PlayerManager : MonoBehaviour
 
             Health = Mathf.Min(Health + 50, maxHealth);
             UpdateHP(Health, maxHealth);
-            Destroy(other.gameObject);
+            if(other.name == "wild_hp") other.gameObject.SetActive(false);
+            else Destroy(other.gameObject);
         }
     }
     void Update()

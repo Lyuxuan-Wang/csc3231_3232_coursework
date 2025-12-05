@@ -24,7 +24,7 @@ public class PlantOb : MonoBehaviour
         {
             currentStage++;
             currentTime = 0f;
-            Destroy(currentPlant);
+            currentPlant.gameObject.SetActive(false);
             currentPlant = Instantiate(plantGrowing.GetPlantPrefab(currentStage), transform.position, Quaternion.identity, transform);
             if(currentStage == plantGrowing.MaxStage) TimeManager.Instance.UnregisterPlantOb(this);
         }

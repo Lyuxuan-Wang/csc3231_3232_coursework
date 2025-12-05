@@ -380,8 +380,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98311db6266904e4297c874de64f952f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
-  Health: 400
-  maxHealth: 400
+  Health: 1000
+  maxHealth: 1000
   keyCollected: 0
   isPowerUp3: 0
   _hp: {fileID: 0}
@@ -391,6 +391,7 @@ MonoBehaviour:
   initPos: {x: 44.612, y: 1.14, z: -52.43}
   weaponManager: {fileID: 6408524286101273726}
   DeadMenu: {fileID: 0}
+  healingEffect: {fileID: 339158821923109191, guid: 108ca465382c11742bd2c91fe4fdb13f, type: 3}
 --- !u!54 &7325329179329728848
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -399,7 +400,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6479455694013912148}
   serializedVersion: 5
-  m_Mass: 44
+  m_Mass: 33
   m_LinearDamping: 0.1
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}

@@ -16,7 +16,6 @@ public class EnemyManager : MonoBehaviour
     public float currentWPtHealth;
     public float detectionRange;
     public bool isAttacking = false;
-    public bool isDead = false;
     public IEnemyState currentState;
     public Rigidbody enemyRb;
     public GameObject player;
@@ -35,8 +34,6 @@ public class EnemyManager : MonoBehaviour
 
     [Header("Shooting Accuracy")]
     public float aimPredictionFactor = 0.6f;
-    public float maxAimAngle;
-    public bool advancedAiming = true;
 
     [Header("Weakness System")]
     bool isBroken = false;
@@ -57,7 +54,6 @@ public class EnemyManager : MonoBehaviour
     public float reward = 0f;
     public float gamma  =0.9f;
     public float learningRate = 0.1f;
-    public float explorationRate = 0.1f;
     public Dictionary<string, float> stateValues = new();
 
     [Header("Spacing")]
